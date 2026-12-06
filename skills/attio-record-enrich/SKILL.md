@@ -56,7 +56,7 @@ These apply on top of the steps below.
 1. **Read the Attio scope**
    Through your own Attio connection, pull the records in the chosen list, view or filter. For each, note the record ID, the identifiers you can enrich from (person: email, LinkedIn URL, or name plus company domain; company: domain) and which target fields are empty. Drop records with no usable identifier into a skipped list. Confirm the counts with the user and ask one question if the scope or overwrite policy is unclear.
 2. **Check limits and plan the run** · `get_usage`
-   Call get_usage (free). Read enrichment records left in the five-hour window and the week. Plan one enrichment record per company and per person in scope. If the run would exceed the window, enrich what fits now, tell the user how many records remain and when the window resets. On the free plan, remember the 1,000 records are one time and shared with search.
+   Call get_usage (free). Read enrichment records left in the eight-hour window and the week. Plan one enrichment record per company and per person in scope. If the run would exceed the window, enrich what fits now, tell the user how many records remain and when the window resets. On the free plan, remember the 1,000 records are one time and shared with search.
 3. **Probe with one record** · `enrich_company`
    Enrich one company domain (or one person with enrich_person if only people are in scope). Check that the returned fields map cleanly to the Attio attributes, that source and checked_at come back on each field, and that the company match is the right one. Fix the mapping before moving on.
 4. **Enrich companies** · `enrich_company`
@@ -95,7 +95,7 @@ Illustrative output.
 
 ## Cost and limits
 
-enrich_person and enrich_company use 1 enrichment record per record returned; a 404 not_found or other empty result uses no records but still counts as one request. Emails from enrich_person are already verified at no extra cost, so the skill does not call verify_email. Enrichment limits per five hours are 1k on Solo, 15k on Pro, 150k on Team and 225k on Max, with weekly caps of 5k, 75k, 750k and 1.125M; free accounts have 1,000 one-time records shared with search. The skill calls get_usage first (free), sizes the run to what is left, reads the usage object as it goes, waits out 429 window_full with Retry-After, and queues the remainder for the next window instead of stalling halfway. No scrape units are used.
+enrich_person and enrich_company use 1 enrichment record per record returned; a 404 not_found or other empty result uses no records but still counts as one request. Emails from enrich_person are already verified at no extra cost, so the skill does not call verify_email. Enrichment limits per eight hours are 1k on Solo, 15k on Pro, 150k on Team and 225k on Max, with weekly caps of 5k, 75k, 750k and 1.125M; free accounts have 1,000 one-time records shared with search. The skill calls get_usage first (free), sizes the run to what is left, reads the usage object as it goes, waits out 429 window_full with Retry-After, and queues the remainder for the next window instead of stalling halfway. No scrape units are used.
 
 ## What it doesn't do
 

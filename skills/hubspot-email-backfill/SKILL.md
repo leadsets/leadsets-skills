@@ -53,7 +53,7 @@ These apply on top of the steps below.
 ## Steps
 
 1. **Check limits and size the run** · `get_usage`
-   Call get_usage (it costs nothing). Read enrichment records left in the five-hour window and the week, or free records left on the free plan. Plan roughly one enrichment record per contact plus one per standalone verify_email. If the job is larger than what is left, tell the user how many contacts fit now and split the rest into later batches.
+   Call get_usage (it costs nothing). Read enrichment records left in the eight-hour window and the week, or free records left on the free plan. Plan roughly one enrichment record per contact plus one per standalone verify_email. If the job is larger than what is left, tell the user how many contacts fit now and split the rest into later batches.
 2. **Pull the contacts from HubSpot**
    Through the agent's own HubSpot connection, read the target contacts: record ID, first and last name, company name, company domain, LinkedIn URL if present, current email and bounce status. Drop contacts with no name or no company or domain, since they cannot be matched, and count them for the report. Remove duplicate record IDs.
 3. **Probe with one contact** · `enrich_person`
@@ -97,7 +97,7 @@ Illustrative output.
 
 ## Cost and limits
 
-enrich_person uses 1 enrichment record per contact that returns data; a 404 not_found uses no records but counts as a request. Emails from enrich_person are already verified at no extra cost. Standalone verify_email, used only for reused bounced addresses, counts toward the enrichment limit. No search records or scrape units are used. The skill calls get_usage first, reads the usage object on every response, and splits jobs that would cross a window (for example Solo's 1,000 enrichments per five hours and 5,000 per week). On 429 it waits for Retry-After; on 402 free_records_exhausted it stops and asks the user to upgrade. The free plan's 1,000 one-time records are enough for a trial run.
+enrich_person uses 1 enrichment record per contact that returns data; a 404 not_found uses no records but counts as a request. Emails from enrich_person are already verified at no extra cost. Standalone verify_email, used only for reused bounced addresses, counts toward the enrichment limit. No search records or scrape units are used. The skill calls get_usage first, reads the usage object on every response, and splits jobs that would cross a window (for example Solo's 1,000 enrichments per eight hours and 5,000 per week). On 429 it waits for Retry-After; on 402 free_records_exhausted it stops and asks the user to upgrade. The free plan's 1,000 one-time records are enough for a trial run.
 
 ## What it doesn't do
 

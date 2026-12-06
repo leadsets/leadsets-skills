@@ -1,6 +1,6 @@
 ---
 name: usage-planner
-description: "Checks remaining Leadsets limits with get_usage, estimates what a job will spend, and splits big search, enrichment, verification or scrape jobs into batches that fit the five-hour and weekly windows, so runs never stall halfway. Use when someone says \"plan this run\", \"will this fit my limits\", \"how much do I have left\" or \"split this job\", or before any large list job."
+description: "Checks remaining Leadsets limits with get_usage, estimates what a job will spend, and splits big search, enrichment, verification or scrape jobs into batches that fit the eight-hour and weekly windows, so runs never stall halfway. Use when someone says \"plan this run\", \"will this fit my limits\", \"how much do I have left\" or \"split this job\", or before any large list job."
 license: MIT
 metadata:
   title: "Usage planner"
@@ -55,13 +55,13 @@ These apply on top of the steps below.
 1. **Confirm the job and its meters**
    Restate the job as tool calls and counts. Map each tool to its meter: search_people and search_companies use search records; enrich_person, enrich_company and standalone verify_email use enrichment records; scrape_company and scrape_jobs use scrape units. If the job enriches with enrich_person, do not plan a second verify_email pass on those emails: they are already verified. Ask one question only if the size or tool is unclear.
 2. **Read every meter** · `get_usage`
-   Call get_usage. Record, for search and enrichment separately, records_5h, requests_5h and records_week as [used, limit], plus resets_at, concurrent_searches and scrape_units. Identify the plan from the limits. If the account is on Free, note the one-time 1,000 records shared across search and enrichment, and that scrape_company and scrape_jobs are not available.
+   Call get_usage. Record, for search and enrichment separately, records_8h, requests_8h (the rolling 8-hour window) and records_week as [used, limit], plus resets_at, concurrent_searches and scrape_units. Identify the plan from the limits. If the account is on Free, note the one-time 1,000 records shared across search and enrichment, and that scrape_company and scrape_jobs are not available.
 3. **Estimate the spend**
    Estimate records as 1 per record returned for search and enrichment, 1 per email for standalone verify_email and 1 scrape unit per page. Treat the estimate as an upper bound: records count only when data comes back, so misses and empty searches use none, but every call still counts as a request. Check requests too; the request limit is five times the record limit, so it only matters for jobs with many retries or misses.
 4. **Check hard stops**
    Before batching, stop and tell the user if: the job exceeds remaining Free records (it will end in 402 free_records_exhausted, so suggest trimming the job or upgrading); the job needs scraping and scrape_units is zero or too low; or the job exceeds the weekly records limit, in which case it must span more than one week or be submitted as an async job. Do not plan around limits with extra accounts or shared keys.
 5. **Build the batch plan**
-   Size batch 1 to what is left in the current five-hour window minus headroom. Size later batches to the full window limit minus headroom, scheduled at each resets_at. Keep the running total under records_week. For search, keep parallel calls at or below the plan's concurrent search limit (Solo 3, Pro 5, Team and Max 8) and page with limit up to 100 and next_cursor. For any search batch, have the runner probe with limit 1 first so a bad filter fails cheaply.
+   Size batch 1 to what is left in the current eight-hour window minus headroom. Size later batches to the full window limit minus headroom, scheduled at each resets_at. Keep the running total under records_week. For search, keep parallel calls at or below the plan's concurrent search limit (Solo 3, Pro 5, Team and Max 8) and page with limit up to 100 and next_cursor. For any search batch, have the runner probe with limit 1 first so a bad filter fails cheaply.
 6. **Re-check between batches** · `get_usage`
    Before each batch, call get_usage again (it costs nothing) or read the usage object on the last response. If actual spend ran lower than estimated, pull the next batch forward; if higher, shrink it. Tell the runner to send an Idempotency-Key on every paid call so retries never count twice.
 7. **Set the error playbook**
@@ -72,7 +72,7 @@ These apply on top of the steps below.
 ## Checks before returning
 
 - get_usage was called within this run and the plan uses its numbers, not plan-table defaults
-- Every batch fits the remaining five-hour records for its meter, and the total fits records_week
+- Every batch fits the remaining eight-hour records for its meter, and the total fits records_week
 - Search batches respect the plan's concurrent search limit and each starts with a limit 1 probe
 - No double verification: emails from enrich_person are not sent through verify_email again
 - Free-plan and scrape-unit blockers are reported up front instead of discovered mid-run
@@ -96,7 +96,7 @@ Illustrative output.
 
 ## Cost and limits
 
-Planning spends nothing: get_usage uses no records and no requests. The plan is built around the meters the job will spend. Search and enrichment each have records per rolling five hours, requests per five hours (five times the record limit) and records per rolling week; records count only when data comes back, and every call counts as a request. Standalone verify_email counts toward enrichment; enrich_person emails are already verified at no extra cost. Scraping uses scrape units, 1 per standard page, as a paid-plan add-on, not on Free. Free accounts have 1,000 one-time records shared across search and enrichment. Over a limit the API returns 429 with Retry-After and the blocked call counts against nothing.
+Planning spends nothing: get_usage uses no records and no requests. The plan is built around the meters the job will spend. Search and enrichment each have records per rolling eight hours, requests per eight hours (five times the record limit) and records per rolling week; records count only when data comes back, and every call counts as a request. Standalone verify_email counts toward enrichment; enrich_person emails are already verified at no extra cost. Scraping uses scrape units, 1 per standard page, as a paid-plan add-on, not on Free. Free accounts have 1,000 one-time records shared across search and enrichment. Over a limit the API returns 429 with Retry-After and the blocked call counts against nothing.
 
 ## What it doesn't do
 

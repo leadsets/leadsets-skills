@@ -54,7 +54,7 @@ These apply on top of the steps below.
 1. **Pull and dedupe the contacts**
    Read the scoped contacts from the source through the agent's own connection. Keep record ID, full name, current title, company name, company domain, work email and LinkedIn URL if present. Drop exact duplicates by record ID and by email, and set aside rows with no name or no company as 'not auditable'. Tell the user the count before spending anything.
 2. **Check limits and plan batches** · `get_usage`
-   Call get_usage (it costs nothing). Compare the auditable count against enrichment records left in the five-hour window and the week. On the free plan, remember the 1,000 records are one time and shared with search. If the run would cross a window, propose a batch size that fits now and say when the rest can run after resets_at. Do not start until the user accepts the plan if it needs more than one window.
+   Call get_usage (it costs nothing). Compare the auditable count against enrichment records left in the eight-hour window and the week. On the free plan, remember the 1,000 records are one time and shared with search. If the run would cross a window, propose a batch size that fits now and say when the rest can run after resets_at. Do not start until the user accepts the plan if it needs more than one window.
 3. **Probe with one contact** · `enrich_person`
    Call enrich_person on a single contact. Confirm the response maps cleanly: current_role, company name and domain, work_email with status, and checked_at dates. If the match looks wrong (different person, mismatched company), fix the input mapping, for example by sending the LinkedIn URL or domain, before continuing.
 4. **Enrich the rest in batches** · `enrich_person`
@@ -69,7 +69,7 @@ These apply on top of the steps below.
 - Every flagged row shows the old value, the new value and a checked_at date; no flag without evidence.
 - Title differences that are only wording (abbreviations, punctuation, word order) are not counted as changes.
 - Contacts that returned no data are listed as 'could not confirm', never as current.
-- Records used in the run match get_usage before and after, and no batch crossed the five-hour or weekly limit.
+- Records used in the run match get_usage before and after, and no batch crossed the eight-hour or weekly limit.
 - No duplicate record IDs in the output, and the counts per category add up to the number of contacts audited.
 
 ## Output
@@ -91,7 +91,7 @@ Illustrative output.
 
 ## Cost and limits
 
-Each contact that comes back with data uses 1 enrichment record; contacts with no match use 0 records but still count as 1 request. get_usage is free. Emails returned by enrich_person are already verified, so there is no second charge. On Solo that means up to 1,000 contacts per five hours and 5,000 per week; Pro allows 15,000 per five hours. On the free plan the 1,000 records are one time and shared with search. The skill checks get_usage first, sizes batches to fit the current window, reads the usage object on every response, uses Idempotency-Keys so retries never double-count, and splits larger audits across windows instead of running into a 429.
+Each contact that comes back with data uses 1 enrichment record; contacts with no match use 0 records but still count as 1 request. get_usage is free. Emails returned by enrich_person are already verified, so there is no second charge. On Solo that means up to 1,000 contacts per eight hours and 5,000 per week; Pro allows 15,000 per eight hours. On the free plan the 1,000 records are one time and shared with search. The skill checks get_usage first, sizes batches to fit the current window, reads the usage object on every response, uses Idempotency-Keys so retries never double-count, and splits larger audits across windows instead of running into a 429.
 
 ## What it doesn't do
 

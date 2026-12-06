@@ -95,7 +95,7 @@ Illustrative output.
 
 ## Cost and limits
 
-enrich_company uses 1 enrichment record, counted only if company data comes back. search_people uses 1 search record per person returned, so a 1-record probe plus a 15-record pull costs 16 search records; an empty search costs 0 records and 1 request. get_usage is free. No scrape units are used, so the skill runs on the free plan's 1,000 one-time records and fits easily inside Solo's 500 search records per five hours. On 429 the blocked call counts against nothing; the skill waits for Retry-After. On 402 free_records_exhausted it stops and asks the user to upgrade.
+enrich_company uses 1 enrichment record, counted only if company data comes back. search_people uses 1 search record per person returned, so a 1-record probe plus a 15-record pull costs 16 search records; an empty search costs 0 records and 1 request. get_usage is free. No scrape units are used, so the skill runs on the free plan's 1,000 one-time records and fits easily inside Solo's 500 search records per eight hours. On 429 the blocked call counts against nothing; the skill waits for Retry-After. On 402 free_records_exhausted it stops and asks the user to upgrade.
 
 ## What it doesn't do
 
