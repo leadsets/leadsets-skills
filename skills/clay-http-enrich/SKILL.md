@@ -52,7 +52,7 @@ These apply on top of the steps below.
 ## Steps
 
 1. **Check limits and size the run** · `get_usage`
-   Call get_usage and read enrich records_window, records_week and their reset times (or the free records left). Count the rows to run. If the row count exceeds what is left in the eight-hour window, plan batches that fit and tell the user how many rows will run now and when the rest can run.
+   Call get_usage and read enrich records_8h, records_week and their reset times (or the free records left). Count the rows to run. If the row count exceeds what is left in the eight-hour window, plan batches that fit and tell the user how many rows will run now and when the rest can run.
 2. **Probe one real row** · `enrich_person`
    Take one row from the table and call enrich_person with its identifiers through MCP. Confirm the response shape: current_role, company name and domain, work_email with status and confidence, checked_at and match_reasons. If it returns 404 not_found, try a second row before concluding the identifier column is wrong. This costs at most one enrichment record.
 3. **Build the Clay HTTP API column**

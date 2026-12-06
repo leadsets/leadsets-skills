@@ -56,7 +56,7 @@ These apply on top of the steps below.
 1. **Load, dedupe and checkpoint the input**
    Read the list, drop exact duplicates by LinkedIn URL, email or name plus domain, and skip rows already marked done from an earlier run. Add a status column (pending, done, not_found, error) and record the total. Report how many rows are new work.
 2. **Check limits and plan the run** · `get_usage`
-   Call get_usage (free). Read enrichment records_window, records_week and resets_at. Compute how many batches fit in this window, how many windows the job needs, and whether it fits under the usage ceiling this week. If on Free, compare the job to the free records left and warn that they do not refill. Show the plan and wait for a yes on jobs that span more than one window.
+   Call get_usage (free). Read enrichment records_8h, records_week and resets_at. Compute how many batches fit in this window, how many windows the job needs, and whether it fits under the usage ceiling this week. If on Free, compare the job to the free records left and warn that they do not refill. Show the plan and wait for a yes on jobs that span more than one window.
 3. **Probe with one record** · `enrich_person`
    Call enrich_person on the first pending row only. Confirm the input columns map correctly and the response has current role, company, work_email with status, and a usage object. If it returns 400 invalid_request, fix the mapping before going further. 404 not_found on the probe is fine; try a second row.
 4. **Run batches inside the window** · `enrich_person`

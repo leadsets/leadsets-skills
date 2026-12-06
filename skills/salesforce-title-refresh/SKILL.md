@@ -54,7 +54,7 @@ These apply on top of the steps below.
 ## Steps
 
 1. **Check limits and plan the run** · `get_usage`
-   Call get_usage and read enrich records_window, records_week and resets_at. One contact uses at most one enrichment record. If the contact count exceeds what is left in the eight-hour window, plan batches that fit and tell the user how many will run now and when the rest can resume. On the free plan, note that the 1,000 records are one time and shared with search.
+   Call get_usage and read enrich records_8h, records_week and resets_at. One contact uses at most one enrichment record. If the contact count exceeds what is left in the eight-hour window, plan batches that fit and tell the user how many will run now and when the rest can resume. On the free plan, note that the 1,000 records are one time and shared with search.
 2. **Pull and dedupe contacts from Salesforce**
    Through the agent's own Salesforce connection, read Id, FirstName, LastName, Email, Account name and domain, Title, the seniority field if named, and any LinkedIn URL for the contacts in scope. Drop duplicates by Salesforce Id and by email. Set aside contacts with no email, no LinkedIn URL and no company as "insufficient input" without calling Leadsets.
 3. **Probe with one contact** · `enrich_person`
