@@ -21,7 +21,7 @@ Takes a list of domains and returns one row per company with industry, headcount
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=enrich-company-domains)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=enrich-company-domains)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=enrich-company-domains)).
 
 ## Rules for every run
 
@@ -56,7 +56,7 @@ These apply on top of the steps below.
 1. **Normalize and dedupe the domains**
    Strip protocol, paths, query strings and a leading www. from every entry, lowercase it, and drop exact duplicates. Set aside anything that is not a domain (blank cells, emails, free-text company names) in a skipped list with the reason. Report the count of unique domains before spending anything.
 2. **Check remaining limits and plan the run** · `get_usage`
-   Call get_usage (it costs nothing). Read enrichment records left in the five-hour window and the week, or free records left on the Free plan. If the unique domain count exceeds what is left, tell the user and either split the run across windows or enrich the first batch now and resume after resets_at. Do not start a run that will stall halfway without saying so.
+   Call get_usage (it costs nothing). Read enrichment records left in the eight-hour window and the week, or free records left on the Free plan. If the unique domain count exceeds what is left, tell the user and either split the run across windows or enrich the first batch now and resume after resets_at. Do not start a run that will stall halfway without saying so.
 3. **Probe with one domain** · `enrich_company`
    Call enrich_company on a single domain from the list. Confirm the response contains the requested fields with source and checked dates and that the company matches the domain. If it returns 404 not_found, try one more domain before concluding anything. Stop on 401 or 403 and report the key or access problem.
 4. **Enrich the rest in batches** · `enrich_company`
@@ -71,7 +71,7 @@ These apply on top of the steps below.
 - Every input row is accounted for exactly once: enriched, no match, skipped as not a domain, or duplicate of another row.
 - No domain was enriched twice in the run; duplicates were collapsed before any call.
 - Each enriched field carries its source and checked date; flag fields with an old checked date rather than presenting them as current.
-- Records used matches the enriched count, and the run stopped cleanly with a resume point if a five-hour or weekly limit was reached.
+- Records used matches the enriched count, and the run stopped cleanly with a resume point if an eight-hour or weekly limit was reached.
 - If more than a small share of domains returned no match, say so and show examples so the user can check for typos, parked domains or subsidiaries.
 
 ## Output
@@ -93,7 +93,7 @@ Illustrative output.
 
 ## Cost and limits
 
-enrich_company uses 1 enrichment record per company returned; a 404 or empty result uses no records but still counts as one request. Requests are capped at five times the record allowance, so normal retries do not hit them. On Free, records come from the one-time 1,000 shared across search and enrichment. On paid plans the run draws on the enrichment window (Solo 1k per five hours and 5k per week, Pro 15k and 75k, Team 150k and 750k, Max 225k and 1.125M). The skill calls get_usage first at no cost, dedupes before calling so no record is spent twice, reads the usage object on each response, and splits large lists across windows. No scrape units are used.
+enrich_company uses 1 enrichment record per company returned; a 404 or empty result uses no records but still counts as one request. Requests are capped at five times the record allowance, so normal retries do not hit them. On Free, records come from the one-time 1,000 shared across search and enrichment. On paid plans the run draws on the enrichment window (Solo 1k per eight hours and 5k per week, Pro 15k and 75k, Team 150k and 750k, Max 225k and 1.125M). The skill calls get_usage first at no cost, dedupes before calling so no record is spent twice, reads the usage object on each response, and splits large lists across windows. No scrape units are used.
 
 ## What it doesn't do
 

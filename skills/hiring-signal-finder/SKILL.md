@@ -21,7 +21,7 @@ Turns a list of target domains into the accounts that are hiring right now for r
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=hiring-signal-finder)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=hiring-signal-finder)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=hiring-signal-finder)).
 
 ## Rules for every run
 
@@ -57,7 +57,7 @@ These apply on top of the steps below.
 1. **Confirm signal roles and buyers**
    Restate the signal roles, the lookback window and the buyer persona in one short list. Map each signal role to the team leader who would own the purchase (for example SDR postings map to function revenue, seniority vp or head). Ask one question only if the mapping is ambiguous. Dedupe and normalise the domain list (lowercase, strip protocol and paths).
 2. **Check limits and scrape units** · `get_usage`
-   Call get_usage. Read scrape_units, search records left in the five-hour window and this week, and concurrent searches. scrape_jobs is not available on the free plan: if no scrape units are available, stop and tell the user that scraping is a paid add-on in units before spending any search records. Estimate the run as roughly one scrape unit per careers page plus up to 6 search records (person and company) and 3 enrichment records per hiring account. If the estimate exceeds what is left, process the domains that fit now and report the rest as queued for the next window.
+   Call get_usage. Read scrape_units, search records left in the eight-hour window and this week, and concurrent searches. scrape_jobs is not available on the free plan: if no scrape units are available, stop and tell the user that scraping is a paid add-on in units before spending any search records. Estimate the run as roughly one scrape unit per careers page plus up to 6 search records (person and company) and 3 enrichment records per hiring account. If the estimate exceeds what is left, process the domains that fit now and report the rest as queued for the next window.
 3. **Probe one careers page** · `scrape_jobs`
    Call scrape_jobs on the first domain only. Check that roles come back with titles and dates, and that your title matching catches the signal roles (fuzzy variants such as "Sales Development Representative" for SDR). Adjust the matching before moving on. If the probe returns no careers data, try the next domain rather than assuming the tool failed.
 4. **Scrape careers pages for hiring signals** · `scrape_jobs`
@@ -97,7 +97,7 @@ Illustrative output.
 
 ## Cost and limits
 
-scrape_jobs uses 1 scrape unit per page read; scraping is an add-on on paid plans (packs of 1k, 5k or 20k units) and is not available on Free, so the skill checks scrape units with get_usage before anything else. search_people uses 2 search records per person returned (the person and their company) and, with include_emails: true, 1 enrichment record per email returned and 1 request per call; empty searches use no records. get_usage is free and is called at the start and end. The skill probes with one domain and a limit 1 search before scaling, caps contacts per account, respects concurrent search limits, and on 429 waits for Retry-After (blocked calls count against nothing). If a run would cross the five-hour or weekly window, it finishes the domains that fit and lists the rest for the next window.
+scrape_jobs uses 1 scrape unit per open role returned, capped with limit; scraping is an add-on on paid plans (packs of 1k, 5k or 20k units) and is not available on Free, so the skill checks scrape units with get_usage before anything else. search_people uses 2 search records per person returned (the person and their company) and, with include_emails: true, 1 enrichment record per email returned and 1 request per call; empty searches use no records. get_usage is free and is called at the start and end. The skill probes with one domain and a limit 1 search before scaling, caps contacts per account, respects concurrent search limits, and on 429 waits for Retry-After (blocked calls count against nothing). If a run would cross the eight-hour or weekly window, it finishes the domains that fit and lists the rest for the next window.
 
 ## What it doesn't do
 

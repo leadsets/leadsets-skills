@@ -21,7 +21,7 @@ Takes a contact list full of info@, sales@ and hello@ addresses and returns one 
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=role-address-filter)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=role-address-filter)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=role-address-filter)).
 
 ## Rules for every run
 
@@ -56,7 +56,7 @@ These apply on top of the steps below.
 1. **Parse the list and flag role addresses**
    Read the list through the agent's own connection to the file, sheet or CRM. Lowercase emails, drop exact duplicates and note them. Flag an address as a role address when the local part is a shared inbox (info, sales, hello, contact, support, team, admin, office, marketing, billing, accounts, hr, jobs, careers, enquiries, press and similar). Group flagged rows by domain so each company is searched once. Show the user the count of role addresses and the role mapping you will use, and ask one question only if the target role is unclear.
 2. **Check limits and plan the run** · `get_usage`
-   Call get_usage (free). verify_email counts toward enrichment at 1 per email; search_people uses 1 search record per person returned (include_company: false) and 1 enrichment record per email. Estimate: enrichment needed = total unique emails + people found; search needed = flagged domains x people per company. If either exceeds what is left in the five-hour window or week, tell the user, then split the run into batches or offer to verify the role addresses only. On the free plan, remember both draw from the same 1,000 one-time records.
+   Call get_usage (free). verify_email counts toward enrichment at 1 per email; search_people uses 1 search record per person returned (include_company: false) and 1 enrichment record per email. Estimate: enrichment needed = total unique emails + people found; search needed = flagged domains x people per company. If either exceeds what is left in the eight-hour window or week, tell the user, then split the run into batches or offer to verify the role addresses only. On the free plan, remember both draw from the same 1,000 one-time records.
 3. **Verify every address** · `verify_email`
    Call verify_email on all unique emails, role and personal alike, in batches. Record status (verified, catch-all, unknown, invalid), confidence and checked date per address. The first waterfall step also checks role and disposable addresses, so keep any role signal it returns alongside your own flag. For large lists on a paid plan, submit a bulk async job and poll it rather than looping single calls. On 429 window_full, wait for Retry-After and retry with the same Idempotency-Key (REST API); on 402 free_records_exhausted, stop and ask the user to upgrade.
 4. **Probe the people search** · `search_people`
@@ -94,7 +94,7 @@ Illustrative output.
 
 ## Cost and limits
 
-verify_email uses 1 enrichment record per email and counts toward the enrichment five-hour and weekly limits. search_people uses 1 search record per person returned (include_company: false) and 1 enrichment record per email it returns; an empty search uses no records but still counts as one request. get_usage is free. The skill calls get_usage first, searches each domain once, caps people per company (default 1), and probes with limit 1 before the full run. If a run would cross a window it splits into batches or uses a bulk async verify job on paid plans. Over a limit, Leadsets returns 429 with Retry-After and the blocked call counts against nothing; retries reuse the same Idempotency-Key so nothing is counted twice. No scrape units are used, so the skill runs on the free plan's 1,000 one-time records.
+verify_email uses 1 enrichment record per email and counts toward the enrichment eight-hour and weekly limits. search_people uses 1 search record per person returned (include_company: false) and 1 enrichment record per email it returns; an empty search uses no records but still counts as one request. get_usage is free. The skill calls get_usage first, searches each domain once, caps people per company (default 1), and probes with limit 1 before the full run. If a run would cross a window it splits into batches or uses a bulk async verify job on paid plans. Over a limit, Leadsets returns 429 with Retry-After and the blocked call counts against nothing; retries reuse the same Idempotency-Key so nothing is counted twice. No scrape units are used, so the skill runs on the free plan's 1,000 one-time records.
 
 ## What it doesn't do
 

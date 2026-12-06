@@ -21,7 +21,7 @@ Turns the people named on a company's public team page into a contact list with 
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=team-page-to-contacts)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=team-page-to-contacts)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=team-page-to-contacts)).
 
 ## Rules for every run
 
@@ -55,7 +55,7 @@ These apply on top of the steps below.
 1. **Confirm the target and the role filter**
    Restate the domain or URL and which roles to keep. Ask one question only if the page or filter is ambiguous, for example when a domain has several regional sites. Confirm the page is public; never ask for logins or paywalled pages.
 2. **Check limits and scrape units** · `get_usage`
-   Call get_usage, which costs nothing. Read scrape_units and the enrichment meters (records per 5 hours and per week). Scraping is not on the Free plan; if scrape units are zero or the account is on Free, stop and tell the user scraping needs a paid plan with a scrape unit pack. If the expected number of people exceeds enrichment records left in this window, plan to split the run.
+   Call get_usage, which costs nothing. Read scrape_units and the enrichment meters (records per 8 hours and per week). Scraping is not on the Free plan; if scrape units are zero or the account is on Free, stop and tell the user scraping needs a paid plan with a scrape unit pack. If the expected number of people exceeds enrichment records left in this window, plan to split the run.
 3. **Read the team page** · `scrape_company`
    Call scrape_company on the team page URL or domain. Read pages_read and units_used from the response and report them. Extract every person named with the title shown on the page, plus any email addresses printed on it. If no people are found, say so and stop rather than guessing from other pages.
 4. **Clean and filter the names**
@@ -94,7 +94,7 @@ Illustrative output.
 
 ## Cost and limits
 
-scrape_company uses 1 scrape unit per standard page with capped page depth, so one domain costs a predictable number of units; scraping is an add-on on paid plans and not available on Free. enrich_person uses 1 enrichment record per person returned with data, and its emails are already verified at no extra cost. Standalone verify_email counts toward the enrichment limit, so it runs only on emails enrichment did not supply. Not-found and empty results use no records but count as requests. The skill calls get_usage first, reads the usage object as it goes, splits runs that would cross a five-hour window, and honours Retry-After on 429.
+scrape_company uses 1 scrape unit per standard page with capped page depth, so one domain costs a predictable number of units; scraping is an add-on on paid plans and not available on Free. enrich_person uses 1 enrichment record per person returned with data, and its emails are already verified at no extra cost. Standalone verify_email counts toward the enrichment limit, so it runs only on emails enrichment did not supply. Not-found and empty results use no records but count as requests. The skill calls get_usage first, reads the usage object as it goes, splits runs that would cross an eight-hour window, and honours Retry-After on 429.
 
 ## What it doesn't do
 

@@ -21,7 +21,7 @@ Takes a raw list of names and company names and returns the same people as enric
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=names-to-prospects)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=names-to-prospects)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=names-to-prospects)).
 
 ## Rules for every run
 
@@ -56,7 +56,7 @@ These apply on top of the steps below.
 1. **Read and clean the list**
    Load the rows, trim whitespace, split full names into first and last, and drop exact duplicates (same name and company). Resolve each company name to a domain: use the domain column if present, otherwise infer the obvious domain (Northwind Analytics → northwind.co). If a company name could map to more than one domain, list those rows and ask the user one question before spending anything. Report row count, duplicates removed and rows with no company.
 2. **Check limits and plan the run** · `get_usage`
-   Call get_usage (free). Estimate search records as rows × the per-row search limit you will use (default 10) and enrichment records as one per matched person. If the estimate exceeds what is left in the five-hour search or enrichment window, or the free plan's remaining records, tell the user and split the run into batches that fit, or process the highest-priority rows first.
+   Call get_usage (free). Estimate search records as rows × the per-row search limit you will use (default 10) and enrichment records as one per matched person. If the estimate exceeds what is left in the eight-hour search or enrichment window, or the free plan's remaining records, tell the user and split the run into batches that fit, or process the highest-priority rows first.
 3. **Probe with one row** · `search_people`
    Take the first row with a domain and call search_people with company_domain set to that domain, title set to the row's title if the list has one, and limit 1. Confirm the call returns people at the right company and the response usage object counts as expected. If it returns 400 invalid_request, fix the filter named in the message before continuing.
 4. **Find each person at their company** · `search_people`

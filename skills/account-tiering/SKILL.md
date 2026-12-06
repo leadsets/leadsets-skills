@@ -21,7 +21,7 @@ Takes a list of company domains and your ICP, scores each account against it, an
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=account-tiering)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=account-tiering)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=account-tiering)).
 
 ## Rules for every run
 
@@ -57,7 +57,7 @@ These apply on top of the steps below.
 1. **Load the list and confirm the rubric**
    Read the account list, normalize domains (lowercase, strip protocol, www and paths), and remove duplicates, keeping a count. Turn the ICP into a scoring rubric: hard requirements that send an account to Out, and weighted criteria that add up to 100. Show the rubric and tier cut-offs (default A 75+, B 50 to 74, C below 50) and ask one question only if a criterion is ambiguous.
 2. **Check limits and plan the run** · `get_usage`
-   Call get_usage. Read enrichment records left in the five-hour window and the week, and scrape_units. One enrich_company call per unique domain draws on enrichment; plan scrape units as up to a few pages per scraped domain. If the list exceeds what is left in the window, split it into batches that fit and tell the user when the remainder will run. If scrape_units is zero or the plan is Free, switch website research to none and say so.
+   Call get_usage. Read enrichment records left in the eight-hour window and the week, and scrape_units. One enrich_company call per unique domain draws on enrichment; plan scrape units as up to a few pages per scraped domain. If the list exceeds what is left in the window, split it into batches that fit and tell the user when the remainder will run. If scrape_units is zero or the plan is Free, switch website research to none and say so.
 3. **Probe with one account** · `enrich_company`
    Call enrich_company on one domain from the list. Confirm the fields the rubric needs (industry, headcount band, location, technology) come back with source and checked dates. If a rubric criterion has no matching field, tell the user it will need website research or will be dropped from the score before spending on the rest.
 4. **Enrich every account** · `enrich_company`
@@ -96,7 +96,7 @@ Illustrative output.
 
 ## Cost and limits
 
-enrich_company uses 1 enrichment record per account returned with data; a not_found result uses 0 records and 1 request. scrape_company uses 1 scrape unit per page read, with capped page depth per domain, and draws on no search or enrichment records. Scraping is a paid add-on and is not available on Free, so on the free plan the skill tiers on firmographics only. get_usage costs nothing and runs first. The skill dedupes domains before spending, scrapes only borderline accounts by default, splits lists that would cross the five-hour window (for example 1,000 enrichment records on Solo, 15,000 on Pro), waits on Retry-After for 429 window_full, and sends an Idempotency-Key so retries never double-count.
+enrich_company uses 1 enrichment record per account returned with data; a not_found result uses 0 records and 1 request. scrape_company uses 1 scrape unit per page read, with capped page depth per domain, and draws on no search or enrichment records. Scraping is a paid add-on and is not available on Free, so on the free plan the skill tiers on firmographics only. get_usage costs nothing and runs first. The skill dedupes domains before spending, scrapes only borderline accounts by default, splits lists that would cross the eight-hour window (for example 1,000 enrichment records on Solo, 15,000 on Pro), waits on Retry-After for 429 window_full, and sends an Idempotency-Key so retries never double-count.
 
 ## What it doesn't do
 

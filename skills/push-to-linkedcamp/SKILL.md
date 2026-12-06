@@ -21,7 +21,7 @@ Takes an ICP or an existing list of people, confirms each one is still in the ro
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=push-to-linkedcamp)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=push-to-linkedcamp)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=push-to-linkedcamp)).
 
 ## Rules for every run
 
@@ -56,7 +56,7 @@ These apply on top of the steps below.
 1. **Confirm the source and the campaign**
    Restate the ICP or list, the target count and the LinkedCamp campaign name. Confirm the agent can reach LinkedCamp through its own connection and read the campaign's current leads. Ask one question only if the roles, region or campaign are ambiguous.
 2. **Check limits and plan the run** · `get_usage`
-   Call get_usage (free). Read search records left in the 5-hour window and week, enrichment records left, and reset times. Plan roughly 2 search records (person and company) and 1 enrichment record per lead; has_verified_email adds 1 enrichment record per email. If the run would cross a window or the free records, tell the user and either shrink the batch or split it across windows. Skip the search budget if a list was supplied.
+   Call get_usage (free). Read search records left in the 8-hour window and week, enrichment records left, and reset times. Plan roughly 2 search records (person and company) and 1 enrichment record per lead; has_verified_email adds 1 enrichment record per email. If the run would cross a window or the free records, tell the user and either shrink the batch or split it across windows. Skip the search budget if a list was supplied.
 3. **Probe the filters with one record** · `search_people`
    Only when starting from an ICP. Call search_people with the mapped filters (title, seniority, function, employees, industry, country) and limit 1. Check that the returned person and match_reasons fit the ICP. If the result is empty or off-target, adjust the filters and probe again before spending more records.
 4. **Find the people** · `search_people`
@@ -75,7 +75,7 @@ These apply on top of the steps below.
 - Only leads with status verified are pushed to the main campaign; catch-all, unknown and no-email contacts are never mixed in.
 - No lead is pushed twice: duplicates within the run and people already in the campaign are removed first.
 - Each pushed lead's current role and company came from enrich_person in this run, not from an old list.
-- get_usage was called first and the run stayed inside the 5-hour and weekly windows; any stop on 429 or 402 is reported with what is left.
+- get_usage was called first and the run stayed inside the 8-hour and weekly windows; any stop on 429 or 402 is reported with what is left.
 - If the search returned nothing or fewer people than requested, the report says so plainly instead of loosening the ICP silently.
 
 ## Output

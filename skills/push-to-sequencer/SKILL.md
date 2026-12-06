@@ -21,7 +21,7 @@ Takes a prospect list you already have, verifies every address, and hands Instan
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=push-to-sequencer)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=push-to-sequencer)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=push-to-sequencer)).
 
 ## Rules for every run
 
@@ -59,7 +59,7 @@ These apply on top of the steps below.
 2. **Clean the list before spending records**
    Trim and lowercase emails, drop rows with no email or malformed syntax, remove exact duplicates by email, and remove anything matching the suppression list. If the list came from enrich_person earlier in this session with a status attached, keep that status and do not re-verify those rows, since enrich_person emails are already verified. Record every removal with a reason.
 3. **Check limits and plan batches** · `get_usage`
-   Call get_usage (free). verify_email uses 1 enrichment record per email. Compare the number of emails left to verify against enrichment records left in the five-hour window and the week, or free records left on the Free plan. If the run would cross a window, split it into batches that fit and tell the user when the rest will run, or on a paid plan submit the list as a bulk async verification job and poll for results.
+   Call get_usage (free). verify_email uses 1 enrichment record per email. Compare the number of emails left to verify against enrichment records left in the eight-hour window and the week, or free records left on the Free plan. If the run would cross a window, split it into batches that fit and tell the user when the rest will run, or on a paid plan submit the list as a bulk async verification job and poll for results.
 4. **Probe with one address** · `verify_email`
    Call verify_email on a single address from the list. Confirm the response returns a status (verified, catch-all, unknown or invalid) and a confidence score, and that the usage object updates as expected. Stop and report if the call errors with 401, 402 free_records_exhausted or 403.
 5. **Verify the rest** · `verify_email`
@@ -98,7 +98,7 @@ Illustrative output.
 
 ## Cost and limits
 
-verify_email uses 1 enrichment record per email and 1 request per call; it draws on enrichment limits, not search. On Free it uses the 1,000 one-time records shared across search and enrichment. Emails already returned by enrich_person are verified at no extra cost, so the skill reuses those statuses instead of re-verifying. get_usage is free and runs before any verification; the skill sizes batches to the five-hour and weekly enrichment windows, uses a bulk async job on paid plans for large lists, waits on Retry-After for 429 window_full, and uses Idempotency-Keys over REST so retries never count twice. No search records or scrape units are used.
+verify_email uses 1 enrichment record per email and 1 request per call; it draws on enrichment limits, not search. On Free it uses the 1,000 one-time records shared across search and enrichment. Emails already returned by enrich_person are verified at no extra cost, so the skill reuses those statuses instead of re-verifying. get_usage is free and runs before any verification; the skill sizes batches to the eight-hour and weekly enrichment windows, uses a bulk async job on paid plans for large lists, waits on Retry-After for 429 window_full, and uses Idempotency-Keys over REST so retries never count twice. No search records or scrape units are used.
 
 ## What it doesn't do
 

@@ -21,7 +21,7 @@ Takes a list you already have, accounts or contacts, and returns each row with a
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=icp-fit-scoring)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=icp-fit-scoring)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=icp-fit-scoring)).
 
 ## Rules for every run
 
@@ -57,7 +57,7 @@ These apply on top of the steps below.
 1. **Confirm the ICP and rubric**
    Restate the ICP as explicit criteria with weights and tier cutoffs. Ask one question only if a criterion is ambiguous (for example "mid-market" with no headcount band). Read the list, detect whether it is an account or contact list, normalize domains, and dedupe rows by domain for accounts and by person plus domain for contacts. Note how many unique companies and people need enriching.
 2. **Check limits and plan the run** · `get_usage`
-   Call get_usage (free). Compare remaining enrichment records in the five-hour window and the week against unique companies plus people. On Free, remember the 1,000 records are shared and one time. If the run would cross a window, split it into batches that fit and tell the user how many batches and when the next window resets before spending anything.
+   Call get_usage (free). Compare remaining enrichment records in the eight-hour window and the week against unique companies plus people. On Free, remember the 1,000 records are shared and one time. If the run would cross a window, split it into batches that fit and tell the user how many batches and when the next window resets before spending anything.
 3. **Probe with one company** · `enrich_company`
    Call enrich_company on a single domain from the list. Check that the response returns the fields the rubric needs (industry, headcount band, location, technology) with source and checked dates. If a criterion has no matching field, tell the user it will be scored as unknown rather than guessed, then continue.
 4. **Enrich every unique account** · `enrich_company`
@@ -97,7 +97,7 @@ Illustrative output.
 
 ## Cost and limits
 
-Uses enrichment only: enrich_company and enrich_person each use 1 enrichment record per record returned, and every call counts as one request. Empty results and 404s use no records. get_usage is free. No search records and no scrape units are spent. The skill dedupes by domain so each company costs at most one record, checks get_usage first, and splits large lists across five-hour windows (for example 1,000 enrichments per window on Solo, 15,000 on Pro). On Free, the 1,000 one-time records are shared with search, so it reports the cost before running and stops on 402.
+Uses enrichment only: enrich_company and enrich_person each use 1 enrichment record per record returned, and every call counts as one request. Empty results and 404s use no records. get_usage is free. No search records and no scrape units are spent. The skill dedupes by domain so each company costs at most one record, checks get_usage first, and splits large lists across eight-hour windows (for example 1,000 enrichments per window on Solo, 15,000 on Pro). On Free, the 1,000 one-time records are shared with search, so it reports the cost before running and stops on 402.
 
 ## What it doesn't do
 

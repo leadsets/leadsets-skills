@@ -21,7 +21,7 @@ Give it one domain and a sentence about what you sell, and it returns a short, r
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=decision-makers-at-company)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=decision-makers-at-company)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=decision-makers-at-company)).
 
 ## Rules for every run
 
@@ -96,7 +96,7 @@ Illustrative output.
 
 ## Cost and limits
 
-enrich_company uses 1 enrichment record, counted only if company data comes back. search_people uses 1 search record per person returned (include_company: false) and, with include_emails: true, 1 enrichment record per email returned, so the probe (2 with its company) plus a 15-person pull costs 17 search records and up to 15 enrichment records; an empty search costs 0 records and 1 request. get_usage is free. No scrape units are used, so the skill runs on the free plan's 1,000 one-time records and fits easily inside Solo's 500 search records per five hours. On 429 the blocked call counts against nothing; the skill waits for Retry-After. On 402 free_records_exhausted it stops and asks the user to upgrade.
+enrich_company uses 1 enrichment record, counted only if company data comes back. search_people uses 1 search record per person returned (include_company: false) and, with include_emails: true, 1 enrichment record per email returned, so the probe (2 with its company) plus a 15-person pull costs 17 search records and up to 15 enrichment records; an empty search costs 0 records and 1 request. get_usage is free. No scrape units are used, so the skill runs on the free plan's 1,000 one-time records and fits easily inside Solo's 500 search records per eight hours. On 429 the blocked call counts against nothing; the skill waits for Retry-After. On 402 free_records_exhausted it stops and asks the user to upgrade.
 
 ## What it doesn't do
 

@@ -21,7 +21,7 @@ Wires Leadsets into a Clay table through an HTTP API column so each row gets a c
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=clay-http-enrich)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=clay-http-enrich)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=clay-http-enrich)).
 
 ## Rules for every run
 
@@ -53,7 +53,7 @@ These apply on top of the steps below.
 ## Steps
 
 1. **Check limits and size the run** · `get_usage`
-   Call get_usage and read enrich records_5h, records_week and their reset times (or the free records left). Count the rows to run. If the row count exceeds what is left in the five-hour window, plan batches that fit and tell the user how many rows will run now and when the rest can run.
+   Call get_usage and read enrich records_8h, records_week and their reset times (or the free records left). Count the rows to run. If the row count exceeds what is left in the eight-hour window, plan batches that fit and tell the user how many rows will run now and when the rest can run.
 2. **Probe one real row** · `enrich_person`
    Take one row from the table and call enrich_person with its identifiers through MCP. Confirm the response shape: current_role, company name and domain, work_email with status and confidence, checked_at and match_reasons. If it returns 404 not_found, try a second row before concluding the identifier column is wrong. This costs at most one enrichment record.
 3. **Build the Clay HTTP API column**
@@ -94,7 +94,7 @@ Illustrative output.
 
 ## Cost and limits
 
-Each enriched row uses 1 enrichment record, counted only when data comes back; rows that return no match use no records but still count as one request. Emails from enrich_person are already verified, so no separate verify_email call or second bill is needed. get_usage is free and is called before and between batches. Batches are sized to the five-hour enrichment window (for example 1,000 on Solo, 15,000 on Pro) and the weekly limit, and the Idempotency-Key header means Clay reruns never double-count. On the free plan, the 1,000 one-time records are shared with search, so the skill tells the user up front how many rows the remaining records cover.
+Each enriched row uses 1 enrichment record, counted only when data comes back; rows that return no match use no records but still count as one request. Emails from enrich_person are already verified, so no separate verify_email call or second bill is needed. get_usage is free and is called before and between batches. Batches are sized to the eight-hour enrichment window (for example 1,000 on Solo, 15,000 on Pro) and the weekly limit, and the Idempotency-Key header means Clay reruns never double-count. On the free plan, the 1,000 one-time records are shared with search, so the skill tells the user up front how many rows the remaining records cover.
 
 ## What it doesn't do
 

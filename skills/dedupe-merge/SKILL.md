@@ -21,7 +21,7 @@ Takes two or more lists (CSVs, sheet tabs or CRM exports), collapses duplicate p
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=dedupe-merge)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=dedupe-merge)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=dedupe-merge)).
 
 ## Rules for every run
 
@@ -58,7 +58,7 @@ These apply on top of the steps below.
 2. **Dedupe locally first**
    Apply the match rules in order: exact email, then profile URL, then normalized name plus company domain. Group matching rows into clusters and merge clusters that share any key. Group companies by root domain. This step spends nothing. Set aside as ambiguous: clusters with conflicting titles or companies, same name at different domains, and rows with no email and no profile URL.
 3. **Check limits and plan enrichment** · `get_usage`
-   Call get_usage. Compare the number of ambiguous rows (capped by the input default) with enrichment records left in the five-hour window and the week. On the free plan, remember the 1,000 records are shared and do not refill. If the batch would cross a window, tell the user and either split it across windows or resolve the highest-value rows first.
+   Call get_usage. Compare the number of ambiguous rows (capped by the input default) with enrichment records left in the eight-hour window and the week. On the free plan, remember the 1,000 records are shared and do not refill. If the batch would cross a window, tell the user and either split it across windows or resolve the highest-value rows first.
 4. **Probe with one record** · `enrich_person`
    Call enrich_person on a single ambiguous row. Confirm the response returns current role, company and an email status, and that the fields line up with the column mapping. If the input format is wrong for the tool, fix the mapping before running the batch.
 5. **Resolve ambiguous rows** · `enrich_person`
@@ -95,7 +95,7 @@ Illustrative output.
 
 ## Cost and limits
 
-Loading, normalizing and local dedupe spend nothing. get_usage is free. Only enrich_person spends: 1 enrichment record per record returned, counted only when data comes back, so a 404 not_found uses no records but still counts as one request. The request limit is five times the record allowance, so retries do not hit it, and an Idempotency-Key keeps retries from counting twice. On Solo that is 1,000 enrichment records per five hours and 5,000 per week; free accounts share 1,000 one-time records across search and enrichment. The skill caps enrichment at 200 rows by default, checks get_usage before the batch, and splits the run across windows when it would not fit. It uses no search records and no scrape units.
+Loading, normalizing and local dedupe spend nothing. get_usage is free. Only enrich_person spends: 1 enrichment record per record returned, counted only when data comes back, so a 404 not_found uses no records but still counts as one request. The request limit is five times the record allowance, so retries do not hit it, and an Idempotency-Key keeps retries from counting twice. On Solo that is 1,000 enrichment records per eight hours and 5,000 per week; free accounts share 1,000 one-time records across search and enrichment. The skill caps enrichment at 200 rows by default, checks get_usage before the batch, and splits the run across windows when it would not fit. It uses no search records and no scrape units.
 
 ## What it doesn't do
 

@@ -21,7 +21,7 @@ Turns a pile of bounced contacts into three clear groups: people with a new veri
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=bounce-recovery)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=bounce-recovery)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=bounce-recovery)).
 
 ## Rules for every run
 
@@ -56,7 +56,7 @@ These apply on top of the steps below.
 1. **Load and dedupe the bounced list**
    Read the list through the agent's own connection to the source. Normalise emails to lowercase, drop exact duplicates by email and by name plus company, and drop rows with no name. Count what is left and tell the user the number before spending anything.
 2. **Check remaining limits and plan the run** · `get_usage`
-   Call get_usage (it costs nothing). Estimate the spend: one enrichment record per verify_email check plus up to one per enrich_person call that returns data. If the estimate exceeds what is left in the five-hour enrichment window or the week, tell the user and split the run into batches that fit, resuming after resets_at. On the free plan, remember the 1,000 records are shared with search and do not refill.
+   Call get_usage (it costs nothing). Estimate the spend: one enrichment record per verify_email check plus up to one per enrich_person call that returns data. If the estimate exceeds what is left in the eight-hour enrichment window or the week, tell the user and split the run into batches that fit, resuming after resets_at. On the free plan, remember the 1,000 records are shared with search and do not refill.
 3. **Recheck the original addresses** · `verify_email`
    If recheck is on, call verify_email on the bounced addresses in batches. Read the usage object after each batch. Any address that now comes back verified is likely a soft or temporary bounce: move it to a 'Still deliverable' group and skip enrichment for it. Keep invalid, unknown and catch-all results in the recovery queue.
 4. **Probe enrichment on one contact** · `enrich_person`
@@ -95,7 +95,7 @@ Illustrative output.
 
 ## Cost and limits
 
-verify_email uses 1 enrichment record per email checked, and enrich_person uses 1 enrichment record per record returned; emails from enrich_person are already verified, so there is no second charge for them. Empty results and errors such as 404 not_found use no records but still count as one request. The skill calls get_usage first (free), reads the usage object after each batch, and splits the job across five-hour windows when needed (for example Solo allows 1,000 enrichment records per five hours and 5,000 per week). On a 429 it waits for Retry-After or resets_at; on the free plan it stops at 402 free_records_exhausted and asks the user to upgrade. Turning off the recheck step saves one record per contact. No scrape units are used.
+verify_email uses 1 enrichment record per email checked, and enrich_person uses 1 enrichment record per record returned; emails from enrich_person are already verified, so there is no second charge for them. Empty results and errors such as 404 not_found use no records but still count as one request. The skill calls get_usage first (free), reads the usage object after each batch, and splits the job across eight-hour windows when needed (for example Solo allows 1,000 enrichment records per eight hours and 5,000 per week). On a 429 it waits for Retry-After or resets_at; on the free plan it stops at 402 free_records_exhausted and asks the user to upgrade. Turning off the recheck step saves one record per contact. No scrape units are used.
 
 ## What it doesn't do
 

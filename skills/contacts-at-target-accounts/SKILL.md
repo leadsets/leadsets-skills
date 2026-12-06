@@ -21,7 +21,7 @@ Takes an account list you already have and returns the best few people to contac
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=contacts-at-target-accounts)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=contacts-at-target-accounts)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=contacts-at-target-accounts)).
 
 ## Rules for every run
 
@@ -57,7 +57,7 @@ These apply on top of the steps below.
 1. **Clean the account list and confirm personas**
    Normalize domains (lowercase, strip protocol, www and paths), remove duplicates and set aside rows with no domain. Restate the persona filters (title, function, seniority) and the per-account count, and ask one question only if the personas are ambiguous.
 2. **Check limits and plan the run** · `get_usage`
-   Call get_usage. Estimate search records as accounts x (contacts per account + 2), and enrichment records as accounts x contacts per account if enrichment is on. If the estimate exceeds what is left in the five-hour window or the week, tell the user and either split the run into batches across windows or reduce the per-account count. Note the plan's concurrent search limit.
+   Call get_usage. Estimate search records as accounts x (contacts per account + 2), and enrichment records as accounts x contacts per account if enrichment is on. If the estimate exceeds what is left in the eight-hour window or the week, tell the user and either split the run into batches across windows or reduce the per-account count. Note the plan's concurrent search limit.
 3. **Probe the filters** · `search_people`
    Call search_people with company_domain set to the first domain, the persona filters and limit 1. Check that the result's title and match_reasons fit the persona. If it returns nothing, loosen seniority or titles and probe again before spending on the full list.
 4. **Find people at each account** · `search_people`
@@ -96,7 +96,7 @@ Illustrative output.
 
 ## Cost and limits
 
-search_people uses 1 search record per person returned (include_company: false) and 1 request per call; an empty search uses no records but still counts as a request. enrich_person uses 1 enrichment record per record returned, and its emails are already verified at no extra cost. No scrape units are used. get_usage is free. On Solo, 500 search records per five hours covers roughly 100 accounts at 3 contacts plus ranking headroom, so larger lists are split across windows; Free accounts share 1,000 one-time records across search and enrichment, and a 402 free_records_exhausted means stop and ask the user to upgrade. Concurrency stays within the plan's limit (3 Solo, 5 Pro, 8 Team and Max), and blocked 429 calls count against nothing.
+search_people uses 1 search record per person returned (include_company: false) and 1 request per call; an empty search uses no records but still counts as a request. enrich_person uses 1 enrichment record per record returned, and its emails are already verified at no extra cost. No scrape units are used. get_usage is free. On Solo, 500 search records per eight hours covers roughly 100 accounts at 3 contacts plus ranking headroom, so larger lists are split across windows; Free accounts share 1,000 one-time records across search and enrichment, and a 402 free_records_exhausted means stop and ask the user to upgrade. Concurrency stays within the plan's limit (3 Solo, 5 Pro, 8 Team and Max), and blocked 429 calls count against nothing.
 
 ## Edge cases
 

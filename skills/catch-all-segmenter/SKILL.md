@@ -21,7 +21,7 @@ Takes a list of emails, verifies every address, and returns four clean segments 
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=catch-all-segmenter)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=catch-all-segmenter)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=catch-all-segmenter)).
 
 ## Rules for every run
 
@@ -55,7 +55,7 @@ These apply on top of the steps below.
 1. **Clean and dedupe the input**
    Read the list, trim whitespace, lowercase every email and drop exact duplicates and rows with no email. Extract the domain from each address. Report the count before and after dedupe so the user knows how many verifications the run will need. Do not call any tool on duplicates.
 2. **Check remaining limits and plan the run** · `get_usage`
-   Call get_usage (free). verify_email counts toward enrichment, 1 per email. Compare the deduped count with enrichment records left in the five-hour window and the week, or free records left on the Free plan. If the list would cross a window, tell the user and either split it into batches that fit or, on a paid plan, submit it as an async bulk job and poll jobs/{id}.
+   Call get_usage (free). verify_email counts toward enrichment, 1 per email. Compare the deduped count with enrichment records left in the eight-hour window and the week, or free records left on the Free plan. If the list would cross a window, tell the user and either split it into batches that fit or, on a paid plan, submit it as an async bulk job and poll jobs/{id}.
 3. **Probe with one address** · `verify_email`
    Call verify_email on a single address from the list. Confirm the response returns a status (verified, catch-all, unknown or invalid), a confidence score and checked_at. If it returns 401 or 403 stop and tell the user to check the connection; if 402 free_records_exhausted, stop and ask the user to upgrade.
 4. **Verify the full list in batches** · `verify_email`
@@ -92,7 +92,7 @@ Illustrative output.
 
 ## Cost and limits
 
-Each address checked with verify_email uses 1 record from the enrichment limit (Solo 1k per 5 hours and 5k per week, Pro 15k and 75k, Team 150k and 750k, Max 225k and 1.125M), or from the 1,000 one-time free records on Free. Every call also counts as a request, but the request limit is five times the record allowance. get_usage is free and runs first. The skill dedupes before verifying, sizes batches to what is left, sends Idempotency-Keys so retries never double-count, waits out 429 Retry-After times, and on paid plans can run large lists as an async bulk job. No search records or scrape units are used.
+Each address checked with verify_email uses 1 record from the enrichment limit (Solo 1k per 8 hours and 5k per week, Pro 15k and 75k, Team 150k and 750k, Max 225k and 1.125M), or from the 1,000 one-time free records on Free. Every call also counts as a request, but the request limit is five times the record allowance. get_usage is free and runs first. The skill dedupes before verifying, sizes batches to what is left, sends Idempotency-Keys so retries never double-count, waits out 429 Retry-After times, and on paid plans can run large lists as an async bulk job. No search records or scrape units are used.
 
 ## What it doesn't do
 

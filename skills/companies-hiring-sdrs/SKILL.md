@@ -21,7 +21,7 @@ Produces a list of companies that are hiring SDRs or BDRs right now, with the co
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=companies-hiring-sdrs)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=companies-hiring-sdrs)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=companies-hiring-sdrs)).
 
 ## Rules for every run
 
@@ -57,7 +57,7 @@ These apply on top of the steps below.
 1. **Confirm filters and window**
    Restate the account filters, recency window, role titles and leader seniority. Ask one question only if something is ambiguous, for example a region with no country. If the user gave a domain list, skip company search and go to the usage check.
 2. **Check limits and plan the run** · `get_usage`
-   Call get_usage (free). Read search records and requests left in the five-hour window and week, concurrent searches, and scrape_units. If scrape units are zero or the account is on Free, stop and explain that scrape_jobs needs a scrape unit pack on a paid plan. Estimate the run: about 1 search record per company, 1 scrape unit per careers page, and up to 3 search records and 3 enrichment records per confirmed company for leaders. If it would cross a window, cap the company count and tell the user.
+   Call get_usage (free). Read search records and requests left in the eight-hour window and week, concurrent searches, and scrape_units. If scrape units are zero or the account is on Free, stop and explain that scrape_jobs needs a scrape unit pack on a paid plan. Estimate the run: about 1 search record per company, 1 scrape unit per careers page, and up to 3 search records and 3 enrichment records per confirmed company for leaders. If it would cross a window, cap the company count and tell the user.
 3. **Probe the filters** · `search_companies`
    Call search_companies with the translated filters (industry, headcount band, location, technology, and the hiring filter for SDR roles where available) and limit 1. Check the one result against the ICP by its match_reasons. If it is empty or off target, adjust filters before spending records. An empty probe uses no records.
 4. **Pull candidate accounts** · `search_companies`
@@ -96,7 +96,7 @@ Illustrative output.
 
 ## Cost and limits
 
-search_companies uses 1 search record per company; search_people uses 1 search record per person returned (include_company: false) and, with include_emails: true, 1 enrichment record per email returned; an empty result uses no records but still counts as 1 request. scrape_jobs uses 1 scrape unit per page and draws on no search or enrichment records; scraping is not on the Free plan and needs a unit pack on a paid plan ($9 for 1k, $19 for 5k, $49 for 20k). get_usage is free. The skill calls get_usage first, probes with limit 1, caps the company count to fit the search window (Solo has 500 search records per five hours and 2,500 per week, 3 concurrent searches), limits leaders to 3 per company, and on 429 waits for Retry-After and retries with the same Idempotency-Key (REST API) so nothing is counted twice. Large runs are split across windows rather than pushed through.
+search_companies uses 1 search record per company; search_people uses 1 search record per person returned (include_company: false) and, with include_emails: true, 1 enrichment record per email returned; an empty result uses no records but still counts as 1 request. scrape_jobs uses 1 scrape unit per page and draws on no search or enrichment records; scraping is not on the Free plan and needs a unit pack on a paid plan ($9 for 1k, $19 for 5k, $49 for 20k). get_usage is free. The skill calls get_usage first, probes with limit 1, caps the company count to fit the search window (Solo has 500 search records per eight hours and 2,500 per week, 3 concurrent searches), limits leaders to 3 per company, and on 429 waits for Retry-After and retries with the same Idempotency-Key (REST API) so nothing is counted twice. Large runs are split across windows rather than pushed through.
 
 ## What it doesn't do
 

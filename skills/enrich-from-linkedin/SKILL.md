@@ -21,7 +21,7 @@ Turns LinkedIn profile URLs into contact records: current role, company, domain 
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=enrich-from-linkedin)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=enrich-from-linkedin)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=enrich-from-linkedin)).
 
 ## Rules for every run
 
@@ -56,7 +56,7 @@ These apply on top of the steps below.
 1. **Clean the input**
    Collect every URL, trim tracking parameters and trailing slashes, drop exact duplicates and anything that is not a personal profile URL (company pages, posts, search links). Report how many unique profile URLs remain and list the rejected ones.
 2. **Check remaining limits** · `get_usage`
-   Call get_usage (free). Read enrichment records left in the five-hour window and the week, or free records left on the Free plan. If the batch is larger than what is left, tell the user, enrich up to the remaining amount and note when the window resets. Do not start a run you know will stall halfway without saying so.
+   Call get_usage (free). Read enrichment records left in the eight-hour window and the week, or free records left on the Free plan. If the batch is larger than what is left, tell the user, enrich up to the remaining amount and note when the window resets. Do not start a run you know will stall halfway without saying so.
 3. **Probe with one profile** · `enrich_person`
    Call enrich_person on the first URL only. Confirm the response has current role, company and an email status, and that the usage object decreased by one record. If it returns 401 or 403, stop and tell the user the connection or key needs fixing.
 4. **Enrich the batch** · `enrich_person`
@@ -94,7 +94,7 @@ Illustrative output.
 
 ## Cost and limits
 
-enrich_person uses 1 enrichment record per profile returned with data; a not-found result uses 0 records and 1 request. Emails from enrich_person are already verified, so there is no verify_email charge. get_usage is free. Free plan: 1,000 one-time records shared across search and enrichment. Solo allows 1,000 enrichment records per five hours and 5,000 per week, Pro 15,000 and 75,000. The skill checks get_usage first, caps the batch at what is left, and resumes after Retry-After on a 429; blocked calls count against nothing.
+enrich_person uses 1 enrichment record per profile returned with data; a not-found result uses 0 records and 1 request. Emails from enrich_person are already verified, so there is no verify_email charge. get_usage is free. Free plan: 1,000 one-time records shared across search and enrichment. Solo allows 1,000 enrichment records per eight hours and 5,000 per week, Pro 15,000 and 75,000. The skill checks get_usage first, caps the batch at what is left, and resumes after Retry-After on a 429; blocked calls count against nothing.
 
 ## What it doesn't do
 

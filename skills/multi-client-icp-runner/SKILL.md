@@ -21,7 +21,7 @@ Takes the saved ICPs for every client an agency runs outbound for and turns each
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=multi-client-icp-runner)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=multi-client-icp-runner)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=multi-client-icp-runner)).
 
 ## Rules for every run
 
@@ -57,7 +57,7 @@ These apply on top of the steps below.
 1. **Load and confirm every client ICP**
    Read each saved ICP and map it to search_people filters: title, seniority (c_level, vp, head, director, manager, ic), function (revenue, marketing, engineering, product, ops, finance, hr), employees range, industry slugs and country codes. Show the filter set per client in one short table. Ask one question per client only if a filter is ambiguous or missing; do not guess a country or size band. Keep each client's filters, exclusions and destination strictly separate.
 2. **Check limits and plan the run** · `get_usage`
-   Call get_usage (free). Read search records left in the five-hour window and week, enrichment records left in the window and week, and concurrent searches allowed. Budget roughly 2.6 times each client's list size in search records (person and company) and 1.3 times in enrichment records; with has_verified_email, add 1 enrichment record per email the search returns. If the total does not fit the current window, order clients by priority, run what fits now and schedule the rest for after resets_at. On the free plan, remember the 1,000 records are shared across search and enrichment and do not refill; tell the user how many clients that covers before starting.
+   Call get_usage (free). Read search records left in the eight-hour window and week, enrichment records left in the window and week, and concurrent searches allowed. Budget roughly 2.6 times each client's list size in search records (person and company) and 1.3 times in enrichment records; with has_verified_email, add 1 enrichment record per email the search returns. If the total does not fit the current window, order clients by priority, run what fits now and schedule the rest for after resets_at. On the free plan, remember the 1,000 records are shared across search and enrichment and do not refill; tell the user how many clients that covers before starting.
 3. **Probe each ICP with a 1-record search** · `search_people`
    For each client call search_people with that client's filters and limit 1. Check that the result's match_reasons fit the ICP. If the search returns nothing (0 records, 1 request), loosen one filter and report the change; if it returns 400 invalid_request, fix the named filter value. Do not move a client to the full search until its probe returns a sensible match.
 4. **Search people per client** · `search_people`
@@ -98,7 +98,7 @@ Illustrative output.
 
 ## Cost and limits
 
-search_people uses 2 search records per person returned (the person and their company); enrich_person uses 1 enrichment record per record returned; standalone verify_email counts toward enrichment, which is why the skill only verifies emails that arrive without a status. Empty searches and errors use no records but every call counts as one request, and the request limit is five times the record allowance. No scrape units are used. The skill calls get_usage (free) before the run and before each client, budgets about 2.6 times each list size in search records and 1.3 times in enrichment records, respects the plan's concurrent search limit, and splits clients across five-hour windows when the total does not fit. On the free plan the 1,000 one-time records are shared by search and enrichment, which usually covers one small client list; paid plans run several clients per window within their fair-use limits.
+search_people uses 2 search records per person returned (the person and their company); enrich_person uses 1 enrichment record per record returned; standalone verify_email counts toward enrichment, which is why the skill only verifies emails that arrive without a status. Empty searches and errors use no records but every call counts as one request, and the request limit is five times the record allowance. No scrape units are used. The skill calls get_usage (free) before the run and before each client, budgets about 2.6 times each list size in search records and 1.3 times in enrichment records, respects the plan's concurrent search limit, and splits clients across eight-hour windows when the total does not fit. On the free plan the 1,000 one-time records are shared by search and enrichment, which usually covers one small client list; paid plans run several clients per window within their fair-use limits.
 
 ## What it doesn't do
 

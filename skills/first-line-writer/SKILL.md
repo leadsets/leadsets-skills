@@ -21,7 +21,7 @@ Takes a prospect list and returns one short opening line per person, each built 
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=first-line-writer)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=first-line-writer)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=first-line-writer)).
 
 ## Rules for every run
 
@@ -96,7 +96,7 @@ Illustrative output.
 
 ## Cost and limits
 
-scrape_company and scrape_jobs use scrape units only, 1 unit per standard page, with capped page depth so each domain costs a predictable number of units. They use no search or enrichment records. Scraping is not available on the Free plan; it is an add-on on every paid plan, with packs of $9 for 1,000, $19 for 5,000 and $49 for 20,000 units that do not expire while subscribed. The skill keeps cost down by scraping each domain once and sharing facts across prospects, probing one domain first, and checking get_usage (free) before the run. On a 429 it waits for Retry-After and resumes; blocked calls count against nothing.
+scrape_company and scrape_jobs use scrape units only: scrape_company 1 unit per page read, with capped page depth, and scrape_jobs 1 unit per open role returned, capped with limit. They use no search or enrichment records. Scraping is not available on the Free plan; it is an add-on on every paid plan, with packs of $9 for 1,000, $19 for 5,000 and $49 for 20,000 units that do not expire while subscribed. The skill keeps cost down by scraping each domain once and sharing facts across prospects, probing one domain first, and checking get_usage (free) before the run. On a 429 it waits for Retry-After and resumes; blocked calls count against nothing.
 
 ## What it doesn't do
 

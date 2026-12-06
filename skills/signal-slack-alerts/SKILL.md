@@ -21,7 +21,7 @@ Turns a target account list into a running feed of timing signals in Slack: new 
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=signal-slack-alerts)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=signal-slack-alerts)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=signal-slack-alerts)).
 
 ## Rules for every run
 
@@ -54,7 +54,7 @@ These apply on top of the steps below.
 ## Steps
 
 1. **Check remaining scrape units and enrichment records** · `get_usage`
-   Call get_usage. It costs nothing. Read scrape_units and the enrichment records left in the five-hour window and the week. scrape_jobs is not on the Free plan; if there are no scrape units, stop and tell the user scraping is an add-on on paid plans, then offer to run leadership checks only. Estimate one unit per careers page and one enrichment record per tracked leader, and split the account list across windows if it would not fit.
+   Call get_usage. It costs nothing. Read scrape_units and the enrichment records left in the eight-hour window and the week. scrape_jobs is not on the Free plan; if there are no scrape units, stop and tell the user scraping is an add-on on paid plans, then offer to run leadership checks only. Estimate one unit per careers page and one enrichment record per tracked leader, and split the account list across windows if it would not fit.
 2. **Load the watchlist and the last snapshot**
    Read the target accounts, role keywords and tracked leaders from the user's file, sheet or CRM through the agent's own connection. Load the previous run's snapshot if one exists (open roles per domain, last known title and company per leader, and alert IDs already posted). Dedupe domains and contacts before spending anything.
 3. **Probe one careers page** · `scrape_jobs`
@@ -96,7 +96,7 @@ Illustrative output.
 
 ## Cost and limits
 
-scrape_jobs uses 1 scrape unit per page and does not touch search or enrichment records; scraping is an add-on on every paid plan, sold in packs of 1,000, 5,000 or 20,000 units, and is not available on Free. enrich_person uses 1 enrichment record per record returned, and the email it returns is already verified at no extra cost; a 404 not_found or empty result uses no records but still counts as one request. get_usage is free and runs first so the skill can size the run. Enrichment has a rolling five-hour window and a weekly limit per plan (for example 1,000 per five hours and 5,000 per week on Solo); if the leader list would cross a window, the skill checks the most important accounts first and defers the rest. On a 429 it waits for Retry-After, and blocked calls count against nothing.
+scrape_jobs uses 1 scrape unit per open role returned (capped with limit) and does not touch search or enrichment records; scraping is an add-on on every paid plan, sold in packs of 1,000, 5,000 or 20,000 units, and is not available on Free. enrich_person uses 1 enrichment record per record returned, and the email it returns is already verified at no extra cost; a 404 not_found or empty result uses no records but still counts as one request. get_usage is free and runs first so the skill can size the run. Enrichment has a rolling eight-hour window and a weekly limit per plan (for example 1,000 per eight hours and 5,000 per week on Solo); if the leader list would cross a window, the skill checks the most important accounts first and defers the rest. On a 429 it waits for Retry-After, and blocked calls count against nothing.
 
 ## What it doesn't do
 

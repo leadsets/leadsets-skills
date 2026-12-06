@@ -21,7 +21,7 @@ Turns one careers page or a list of company domains into a clean table of open r
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=careers-to-jobs)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=careers-to-jobs)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=careers-to-jobs)).
 
 ## Rules for every run
 
@@ -94,7 +94,7 @@ Illustrative output.
 
 ## Cost and limits
 
-scrape_jobs uses scrape units, not search or enrichment records: one unit per standard page read, with capped page depth so one domain costs a predictable number of units. Scraping is not available on the Free plan; it is an add-on on every paid plan, with packs of $9 for 1,000, $19 for 5,000 and $49 for 20,000 units that do not expire while subscribed. get_usage is free, so the skill calls it before the run and between batches, probes one domain before scaling, and asks before spending beyond what the remaining units cover. A 429 returns a Retry-After time and the blocked call counts against nothing.
+scrape_jobs uses scrape units, not search or enrichment records: one unit per open role returned, and limit (default 25) caps the roles per domain, so one domain costs at most limit units; a domain with no roles costs nothing. Scraping is not available on the Free plan; it is an add-on on every paid plan, with packs of $9 for 1,000, $19 for 5,000 and $49 for 20,000 units that do not expire while subscribed. get_usage is free, so the skill calls it before the run and between batches, probes one domain before scaling, and asks before spending beyond what the remaining units cover. A 429 returns a Retry-After time and the blocked call counts against nothing.
 
 ## What it doesn't do
 

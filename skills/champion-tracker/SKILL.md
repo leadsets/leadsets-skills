@@ -21,7 +21,7 @@ Takes your list of past champions (happy users, buyers, power users) and finds t
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=champion-tracker)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=champion-tracker)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=champion-tracker)).
 
 ## Rules for every run
 
@@ -56,7 +56,7 @@ These apply on top of the steps below.
 1. **Load and clean the champion list**
    Read the list through the agent's connection to the file, sheet or CRM. Drop exact duplicates by email or LinkedIn URL, then by name plus company. Set aside rows with no name or no company or URL and report them as skipped. Record the baseline company domain and title for each remaining row. Confirm the row count and the destination with the user, and ask one question only if the baseline columns are ambiguous.
 2. **Check limits and plan batches** · `get_usage`
-   Call get_usage (free). Compare the number of champions to enrichment records left in the five-hour window and the week; on Free, compare to remaining free records. If the list fits, run in one pass. If not, split it into batches that fit the current window and tell the user how many windows the run will take. Do not start a batch that would cross a limit.
+   Call get_usage (free). Compare the number of champions to enrichment records left in the eight-hour window and the week; on Free, compare to remaining free records. If the list fits, run in one pass. If not, split it into batches that fit the current window and tell the user how many windows the run will take. Do not start a batch that would cross a limit.
 3. **Probe with one champion** · `enrich_person`
    Call enrich_person for one champion with the best identifier available (LinkedIn URL if present, otherwise name plus last company). Confirm the response returns current role, company with domain, email with status, and checked dates, and that the company comparison logic works on it. Fix input mapping before going further.
 4. **Enrich every champion** · `enrich_person`
@@ -73,7 +73,7 @@ These apply on top of the steps below.
 - Every moved row has a new company domain that differs from the baseline, and ambiguous domain changes sit in needs review, not moved.
 - No email is labelled verified unless enrich_person returned status verified; catch-all and unknown are in their own segments and no invalid email appears anywhere.
 - Duplicates are removed so no champion was enriched or listed twice, and skipped rows are counted in the report.
-- Records used match the usage objects returned, and any batch not run because of a five-hour or weekly limit is listed with its resume time.
+- Records used match the usage objects returned, and any batch not run because of an eight-hour or weekly limit is listed with its resume time.
 - If zero champions moved, say so plainly and suggest a re-run date instead of padding the list.
 
 ## Output
@@ -96,7 +96,7 @@ Illustrative output.
 
 ## Cost and limits
 
-Each enrich_person call uses 1 enrichment record when data comes back and 1 request either way; a not_found result uses no records. Emails returned by enrich_person are already verified, so there is no extra verify_email cost. get_usage is free. On Solo that is 1,000 enrichment records per five hours and 5,000 per week; on Free the 1,000 records are one time and shared with search. The skill checks get_usage first, splits big lists into batches that fit the window, reads the usage object as it goes, waits on 429 Retry-After, and uses Idempotency-Keys so retries never count twice. No search or scrape units are used.
+Each enrich_person call uses 1 enrichment record when data comes back and 1 request either way; a not_found result uses no records. Emails returned by enrich_person are already verified, so there is no extra verify_email cost. get_usage is free. On Solo that is 1,000 enrichment records per eight hours and 5,000 per week; on Free the 1,000 records are one time and shared with search. The skill checks get_usage first, splits big lists into batches that fit the window, reads the usage object as it goes, waits on 429 Retry-After, and uses Idempotency-Keys so retries never count twice. No search or scrape units are used.
 
 ## What it doesn't do
 

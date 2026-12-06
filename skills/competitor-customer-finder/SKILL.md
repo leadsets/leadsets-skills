@@ -21,7 +21,7 @@ Turns a competitor's public customer logos and case studies into a list of named
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=competitor-customer-finder)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=competitor-customer-finder)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=competitor-customer-finder)).
 
 ## Rules for every run
 
@@ -57,7 +57,7 @@ These apply on top of the steps below.
 1. **Confirm the brief**
    Confirm the competitor domains, buyer roles and contacts per customer. Ask one question only if the buyer persona is ambiguous. Tell the user scraping needs a paid plan with scrape units; it is not available on Free.
 2. **Check limits and plan the run** · `get_usage`
-   Call get_usage. Read search records left in the five-hour window and the week, concurrent searches and scrape_units. If scrape units are zero or the account is on Free, stop and explain that scrape_company needs a paid plan with a units add-on. Estimate search records as customers found times contacts per customer, times 2 (person and company), plus 1 enrichment record per email, and warn if it would cross the window.
+   Call get_usage. Read search records left in the eight-hour window and the week, concurrent searches and scrape_units. If scrape units are zero or the account is on Free, stop and explain that scrape_company needs a paid plan with a units add-on. Estimate search records as customers found times contacts per customer, times 2 (person and company), plus 1 enrichment record per email, and warn if it would cross the window.
 3. **Scrape the competitor's site** · `scrape_company`
    Call scrape_company once per competitor domain. Collect customers named, case study pages and key links. Record pages_read and units_used. Each customer must carry its evidence: logo or case study, plus the source page URL. If no customers are named, report that and stop for that competitor; do not invent accounts.
 4. **Resolve customers to domains**

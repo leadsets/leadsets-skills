@@ -21,7 +21,7 @@ Turns a plain-language description of your best customers into tested, reusable 
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=icp-builder)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=icp-builder)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=icp-builder)).
 
 ## Rules for every run
 
@@ -57,7 +57,7 @@ These apply on top of the steps below.
 1. **Run the five-minute interview**
    Ask no more than seven short questions, one at a time: what you sell and the problem it solves; 2 to 5 best customers by domain; industry; headcount band; countries; technology or other signals that matter; who buys (titles, function, seniority) and what to exclude. Skip any question the user already answered. If an answer is vague ("mid-market"), propose a concrete value ("employees 200-1000?") and let the user confirm.
 2. **Check limits before spending records** · `get_usage`
-   Call get_usage, which costs nothing. Read search records left in the five-hour window and the week, and free records left on the Free plan. If fewer records remain than the probe budget, lower the budget and tell the user. Do not start probes if the search window is full; report the reset time instead.
+   Call get_usage, which costs nothing. Read search records left in the eight-hour window and the week, and free records left on the Free plan. If fewer records remain than the probe budget, lower the budget and tell the user. Do not start probes if the search window is full; report the reset time instead.
 3. **Translate answers into filters**
    Build two filter sets. Company filters for search_companies: industry, headcount band, location, technology. People filters for later search_people runs, using only documented values: title (string list, fuzzy-matched), function (revenue, marketing, engineering, product, ops, finance, hr), seniority (c_level, vp, head, director, manager, ic), employees as a range like "50-200", industry slugs like "saas", country as ISO 3166-1 alpha-2 codes, and has_verified_email if the user only wants sendable contacts. Write each filter next to the interview answer it came from.
 4. **Probe with one record** · `search_companies`
@@ -96,7 +96,7 @@ Illustrative output.
 
 ## Cost and limits
 
-get_usage is free. search_companies uses 1 search record per record returned and 1 request per call; an empty probe uses 0 records. A typical run spends 11 to 25 search records (one 1-record probe plus up to three 10-record samples), well inside Solo's 500 search records per five hours; on Free they come out of the 1,000 one-time records shared by search and enrichment. Probes run one at a time, so the plan's concurrent-search limit is never reached. On 429 the skill waits for Retry-After, and the blocked call counts against nothing.
+get_usage is free. search_companies uses 1 search record per record returned and 1 request per call; an empty probe uses 0 records. A typical run spends 11 to 25 search records (one 1-record probe plus up to three 10-record samples), well inside Solo's 500 search records per eight hours; on Free they come out of the 1,000 one-time records shared by search and enrichment. Probes run one at a time, so the plan's concurrent-search limit is never reached. On 429 the skill waits for Retry-After, and the blocked call counts against nothing.
 
 ## What it doesn't do
 

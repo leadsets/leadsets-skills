@@ -21,7 +21,7 @@ Takes a list of email addresses from a CSV, a Google Sheet or a pasted column an
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=list-cleaner)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=list-cleaner)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=list-cleaner)).
 
 ## Rules for every run
 
@@ -56,7 +56,7 @@ These apply on top of the steps below.
 1. **Read and prepare the list**
    Load the list through your connection to the file or sheet. Trim whitespace and lowercase each address, remove exact duplicates, and set aside rows with an empty email cell or a value with no @ sign. Count unique addresses to verify and report the count of duplicates and unusable rows before spending anything.
 2. **Check limits and plan the run** · `get_usage`
-   Call get_usage (free). Standalone verify_email counts toward the enrichment meter, 1 per email. Compare unique addresses against enrichment records left in this five-hour window and this week, or free records left on the Free plan. If the list fits, run it in one pass. If not, tell the user how many fit now, split the rest into batches per window, and ask before continuing. On Free, if the list exceeds the remaining free records, say so and offer to verify a subset.
+   Call get_usage (free). Standalone verify_email counts toward the enrichment meter, 1 per email. Compare unique addresses against enrichment records left in this eight-hour window and this week, or free records left on the Free plan. If the list fits, run it in one pass. If not, tell the user how many fit now, split the rest into batches per window, and ask before continuing. On Free, if the list exceeds the remaining free records, say so and offer to verify a subset.
 3. **Probe with one address** · `verify_email`
    Call verify_email on a single address from the list. Confirm the response returns a status (verified, catch-all, unknown or invalid), a confidence score and a checked date, and that the usage object updated as expected. If you get 401 or 403, stop and tell the user the connection or key needs attention. If you get 402 free_records_exhausted, stop and tell the user free records are gone and a paid plan is needed.
 4. **Verify every address** · `verify_email`
@@ -93,7 +93,7 @@ Illustrative output.
 
 ## Cost and limits
 
-Each standalone verify_email uses 1 record per email and counts toward the enrichment limit (Solo 1k per five hours and 5k per week, Pro 15k and 75k, Team 150k and 750k, Max 225k and 1.125M). On Free it draws from the 1,000 one-time records shared across search and enrichment. Every call counts as one request, but the request limit is five times the record allowance, so retries do not hit it. Errors and blocked 429 calls use no records. get_usage is free and runs first, and deduping before verifying avoids paying twice for the same address. Lists larger than the remaining window are split across windows or submitted as a bulk async job on paid plans. No scrape units are used.
+Each standalone verify_email uses 1 record per email and counts toward the enrichment limit (Solo 1k per eight hours and 5k per week, Pro 15k and 75k, Team 150k and 750k, Max 225k and 1.125M). On Free it draws from the 1,000 one-time records shared across search and enrichment. Every call counts as one request, but the request limit is five times the record allowance, so retries do not hit it. Errors and blocked 429 calls use no records. get_usage is free and runs first, and deduping before verifying avoids paying twice for the same address. Lists larger than the remaining window are split across windows or submitted as a bulk async job on paid plans. No scrape units are used.
 
 ## What it doesn't do
 

@@ -21,7 +21,7 @@ Takes new form submissions from an n8n workflow, adds current role, a verified w
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=n8n-inbound-enrich)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=n8n-inbound-enrich)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=n8n-inbound-enrich)).
 
 ## Rules for every run
 
@@ -54,7 +54,7 @@ These apply on top of the steps below.
 ## Steps
 
 1. **Check limits and size the batch** · `get_usage`
-   Call get_usage, which costs nothing. Read enrichment records left in the five-hour window and the week. Count the batch: one enrich_person per lead plus one enrich_company per unique domain. If the batch would cross the window, process the most recent submissions first and queue the rest for the next window. On the free plan, note that the 1,000 records are shared and do not refill.
+   Call get_usage, which costs nothing. Read enrichment records left in the eight-hour window and the week. Count the batch: one enrich_person per lead plus one enrich_company per unique domain. If the batch would cross the window, process the most recent submissions first and queue the rest for the next window. On the free plan, note that the 1,000 records are shared and do not refill.
 2. **Normalize and dedupe the submissions**
    Pull the new form fills through the agent's connection to n8n. Trim and lowercase emails, derive the company domain from the email or the company field, and drop exact duplicate submissions by email. Skip submissions already enriched in a previous run (match on submission ID). Build a list of unique domains so each company is enriched once.
 3. **Probe with one lead** · `enrich_person`
@@ -97,7 +97,7 @@ Illustrative output.
 
 ## Cost and limits
 
-enrich_person and enrich_company each use 1 enrichment record per record returned and 1 request per call. Lookups that return nothing (404 not_found) use no records but still count as a request. get_usage is free. The skill enriches each domain once, dedupes submissions before calling, and probes with one lead before the batch, so records go only to new, unique leads. On Free, the 1,000 one-time records are shared across search and enrichment; on Solo the enrichment window is 1,000 records per five hours and 5,000 per week, higher on Pro, Team and Max. Over a limit, Leadsets returns 429 with Retry-After and the blocked call counts against nothing; the skill waits on window_full, queues the rest on weekly_limit and stops on 402. Idempotency keys on REST calls from n8n mean retries never double-count. No scrape units are used.
+enrich_person and enrich_company each use 1 enrichment record per record returned and 1 request per call. Lookups that return nothing (404 not_found) use no records but still count as a request. get_usage is free. The skill enriches each domain once, dedupes submissions before calling, and probes with one lead before the batch, so records go only to new, unique leads. On Free, the 1,000 one-time records are shared across search and enrichment; on Solo the enrichment window is 1,000 records per eight hours and 5,000 per week, higher on Pro, Team and Max. Over a limit, Leadsets returns 429 with Retry-After and the blocked call counts against nothing; the skill waits on window_full, queues the rest on weekly_limit and stops on 402. Idempotency keys on REST calls from n8n mean retries never double-count. No scrape units are used.
 
 ## What it doesn't do
 

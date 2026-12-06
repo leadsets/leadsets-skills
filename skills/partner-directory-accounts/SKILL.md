@@ -21,7 +21,7 @@ Turns a public partner or integrations directory into a clean account list with 
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=partner-directory-accounts)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=partner-directory-accounts)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=partner-directory-accounts)).
 
 ## Rules for every run
 
@@ -56,7 +56,7 @@ These apply on top of the steps below.
 1. **Confirm the directory and scope**
    Restate the directory URL, the ICP filter (if any), the cap and the destination. Ask one question only if the URL points to a login page or the filter is ambiguous. If the user is on the free plan, explain that scraping is not on Free and offer to enrich a pasted list of partner domains instead.
 2. **Check limits and scrape units** · `get_usage`
-   Call get_usage. Read scrape units left and enrichment records left in the five-hour window and the week. If scrape units are zero, stop and say a units pack is needed. If enrichment records left are below the planned account count, plan to split the run across windows and tell the user.
+   Call get_usage. Read scrape units left and enrichment records left in the eight-hour window and the week. If scrape units are zero, stop and say a units pack is needed. If enrichment records left are below the planned account count, plan to split the run across windows and tell the user.
 3. **Read the directory** · `scrape_company`
    Call scrape_company on the directory URL. Check pages_read and units_used against the plan, then confirm the response contains partner names and key links. If it returns only the owner's own products and no partners, report that the page structure did not expose a partner list and stop before spending more units.
 4. **Build the domain list**
@@ -97,7 +97,7 @@ Illustrative output.
 
 ## Cost and limits
 
-scrape_company uses 1 scrape unit per standard page read, with capped page depth so one directory is a predictable number of units; scraping is an add-on on paid plans and not available on Free. enrich_company uses 1 enrichment record per company returned with data; a not_found result uses no records but counts as one request. The skill calls get_usage (free) before starting, reads the usage object on every response, splits runs that would cross the five-hour or weekly enrichment limit, and retries 429 window_full only after Retry-After with the same Idempotency-Key (REST API) so nothing is counted twice.
+scrape_company uses 1 scrape unit per standard page read, with capped page depth so one directory is a predictable number of units; scraping is an add-on on paid plans and not available on Free. enrich_company uses 1 enrichment record per company returned with data; a not_found result uses no records but counts as one request. The skill calls get_usage (free) before starting, reads the usage object on every response, splits runs that would cross the eight-hour or weekly enrichment limit, and retries 429 window_full only after Retry-After with the same Idempotency-Key (REST API) so nothing is counted twice.
 
 ## What it doesn't do
 

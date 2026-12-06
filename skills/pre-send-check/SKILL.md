@@ -21,7 +21,7 @@ Takes a campaign that is already loaded in your sequencer, re-verifies every add
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=pre-send-check)), or a Leadsets API key for the REST API.
-- A Leadsets account. Sign-up is waitlist-only until the public launch on 10 December 2026 ([join the waitlist](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=pre-send-check)). At launch, the free plan will include 1,000 enrichments and 100 search records, no card.
+- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=pre-send-check)).
 
 ## Rules for every run
 
@@ -56,7 +56,7 @@ These apply on top of the steps below.
 1. **Read the campaign and dedupe**
    Pull the in-scope contacts from the campaign through the agent's connection to the sequencer (or the CSV the user provides). Keep email, name, company and the sequencer's contact ID. Lowercase and trim emails, drop exact duplicates, and note blank email fields. Report the count to check before spending anything.
 2. **Check remaining limits and plan batches** · `get_usage`
-   Call get_usage (it costs nothing). Each verify_email counts toward the enrichment meter, so compare the contact count with enrichment records left in this five-hour window and this week, or free records left on the free plan. If the count exceeds what is left, tell the user, propose splitting across windows, and verify the contacts scheduled to send first.
+   Call get_usage (it costs nothing). Each verify_email counts toward the enrichment meter, so compare the contact count with enrichment records left in this eight-hour window and this week, or free records left on the free plan. If the count exceeds what is left, tell the user, propose splitting across windows, and verify the contacts scheduled to send first.
 3. **Probe with one address** · `verify_email`
    Call verify_email on a single address from the campaign. Confirm the response returns a status (verified, catch-all, unknown or invalid), a confidence score and a usage object. If it fails with 401 or 403, stop and report the connection problem.
 4. **Verify the rest in batches** · `verify_email`
@@ -95,7 +95,7 @@ Illustrative output.
 
 ## Cost and limits
 
-Each address checked with verify_email counts toward the enrichment limit (1 per email), and every call counts as one request, hit or miss; the request limit is five times the record allowance, so normal retries do not hit it. The skill calls get_usage first (free), probes with one address, then sizes batches to what is left: for example Solo allows 1,000 enrichment records per five hours and 5,000 per week, so a larger campaign is split across windows with the earliest-sending contacts first. On the free plan checks draw on the 1,000 one-time records shared with search. Over a limit the API returns 429 with Retry-After and the blocked call counts against nothing. Bulk async verification jobs are available on paid plans. No search records or scrape units are used.
+Each address checked with verify_email counts toward the enrichment limit (1 per email), and every call counts as one request, hit or miss; the request limit is five times the record allowance, so normal retries do not hit it. The skill calls get_usage first (free), probes with one address, then sizes batches to what is left: for example Solo allows 1,000 enrichment records per eight hours and 5,000 per week, so a larger campaign is split across windows with the earliest-sending contacts first. On the free plan checks draw on the 1,000 one-time records shared with search. Over a limit the API returns 429 with Retry-After and the blocked call counts against nothing. Bulk async verification jobs are available on paid plans. No search records or scrape units are used.
 
 ## What it doesn't do
 
