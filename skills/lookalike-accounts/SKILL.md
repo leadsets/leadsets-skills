@@ -95,7 +95,7 @@ Illustrative output.
 
 ## Cost and limits
 
-enrich_company uses 1 enrichment record per seed returned with data; search_companies uses 1 search record per account returned. Empty probes and errors use no records, though every call counts as one request, and the request limit is five times the record allowance. No scrape units are used, so the skill runs on the free plan's 1,000 one-time records. It calls get_usage first (free), probes with limit 1 before paging, pulls only modest headroom over the target, and splits the run or waits on Retry-After if a five-hour or weekly window would be crossed.
+enrich_company uses 1 enrichment record per seed returned with data; search_companies uses 1 search record per account returned. Empty probes and errors use no records, though every call counts as one request, and the request limit is five times the record allowance. No scrape units are used, so the skill runs on the free plan's 1,000 one-time records. It calls get_usage first (free), probes with limit 1 before paging, pulls only modest headroom over the target, and splits the run or waits on Retry-After if an eight-hour or weekly window would be crossed.
 
 ## What it doesn't do
 

@@ -53,7 +53,7 @@ These apply on top of the steps below.
 ## Steps
 
 1. **Plan the run against remaining limits** · `get_usage`
-   Call get_usage and read search records left in the five-hour window and the week, and enrichment records left. Estimate search cost as accounts x about 5 leaders per account, and enrichment as the expected number of new names (usually under 10 percent of the snapshot). If search would cross the window, split the account list into batches and tell the user how many windows the run needs. On the free plan, warn that a recurring watch draws down the 1,000 one-time records each run.
+   Call get_usage and read search records left in the eight-hour window and the week, and enrichment records left. Estimate search cost as accounts x about 5 leaders per account, and enrichment as the expected number of new names (usually under 10 percent of the snapshot). If search would cross the window, split the account list into batches and tell the user how many windows the run needs. On the free plan, warn that a recurring watch draws down the 1,000 one-time records each run.
 2. **Load the snapshot and confirm scope**
    Read the previous snapshot if one exists and check it has person_id and company domain on every row. Confirm roles to watch. If no snapshot exists, tell the user this run creates the baseline and will report current leaders, not new ones. Ask one question only if the account list or roles are ambiguous.
 3. **Probe the filters on one account** · `search_people`
@@ -95,7 +95,7 @@ Illustrative output.
 
 ## Cost and limits
 
-search_people uses 1 search record per leader returned, so each run costs roughly the size of the leader snapshot; empty results use no records but still count as requests. enrich_person uses 1 enrichment record per confirmed result and runs only on new candidates, which keeps enrichment small. No verify_email calls are needed because enrich_person emails are already verified, and no scrape units are used. get_usage is free and runs first; large account lists are split across five-hour windows (Solo allows 500 search records per five hours and 2,500 per week). On 429 the skill waits for Retry-After or stops at a weekly limit, using Idempotency-Keys so retries never double-count. The free plan's 1,000 one-time records are shared across search and enrichment and do not refill, so a recurring watch needs a paid plan.
+search_people uses 1 search record per leader returned, so each run costs roughly the size of the leader snapshot; empty results use no records but still count as requests. enrich_person uses 1 enrichment record per confirmed result and runs only on new candidates, which keeps enrichment small. No verify_email calls are needed because enrich_person emails are already verified, and no scrape units are used. get_usage is free and runs first; large account lists are split across eight-hour windows (Solo allows 500 search records per eight hours and 2,500 per week). On 429 the skill waits for Retry-After or stops at a weekly limit, using Idempotency-Keys so retries never double-count. The free plan's 1,000 one-time records are shared across search and enrichment and do not refill, so a recurring watch needs a paid plan.
 
 ## What it doesn't do
 

@@ -53,7 +53,7 @@ These apply on top of the steps below.
 ## Steps
 
 1. **Check limits and plan the run** · `get_usage`
-   Call get_usage. Read enrichment records left in this five-hour window and this week. If the target count exceeds what is left, cap this run at the remaining window, tell the user how many will wait for the reset, and give the reset time. On the free plan, remind the user the 1,000 records are one time and shared with search.
+   Call get_usage. Read enrichment records left in this eight-hour window and this week. If the target count exceeds what is left, cap this run at the remaining window, tell the user how many will wait for the reset, and give the reset time. On the free plan, remind the user the 1,000 records are one time and shared with search.
 2. **Pull companies and build the domain queue**
    Through the agent's own HubSpot connection, read the selected companies with id, name, domain and the target properties. Skip companies with no domain and count them. Normalize domains (lowercase, strip protocol, www and paths). Drop companies where all target fields are already filled. Deduplicate by domain so several HubSpot records sharing a domain are enriched once and updated together.
 3. **Probe with one company** · `enrich_company`
@@ -72,7 +72,7 @@ These apply on top of the steps below.
 - Every written field was empty in HubSpot before the run; no existing value was overwritten, and conflicts are listed separately.
 - Domains were normalized and deduplicated, so no domain was enriched twice and shared-domain records got the same values.
 - Companies with no domain or a not_found result are reported, not silently dropped or filled with guesses.
-- Enrichment usage stayed inside the five-hour window and weekly limit shown by get_usage, with any deferred companies and the reset time stated.
+- Enrichment usage stayed inside the eight-hour window and weekly limit shown by get_usage, with any deferred companies and the reset time stated.
 - Size values match the HubSpot property type; headcount bands were never converted into made-up exact employee counts.
 
 ## Output
@@ -94,7 +94,7 @@ Illustrative output.
 
 ## Cost and limits
 
-Each enrich_company call that returns data uses 1 enrichment record; a not_found result uses no records but still counts as 1 request. get_usage is free. HubSpot reads and writes go through the agent's own connection and use no Leadsets records. Deduplicating domains keeps spend to one record per unique company. On Solo that is up to 1,000 enrichments per five hours and 5,000 per week; Pro 15,000 and 75,000; free accounts have 1,000 one-time records shared with search. The skill checks get_usage first, reads the usage object as it goes, waits on 429 window_full using Retry-After, stops on weekly_limit, and sends Idempotency-Keys so retries never double-count.
+Each enrich_company call that returns data uses 1 enrichment record; a not_found result uses no records but still counts as 1 request. get_usage is free. HubSpot reads and writes go through the agent's own connection and use no Leadsets records. Deduplicating domains keeps spend to one record per unique company. On Solo that is up to 1,000 enrichments per eight hours and 5,000 per week; Pro 15,000 and 75,000; free accounts have 1,000 one-time records shared with search. The skill checks get_usage first, reads the usage object as it goes, waits on 429 window_full using Retry-After, stops on weekly_limit, and sends Idempotency-Keys so retries never double-count.
 
 ## What it doesn't do
 

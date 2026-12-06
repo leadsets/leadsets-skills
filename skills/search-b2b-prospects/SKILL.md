@@ -47,7 +47,7 @@ These apply on top of the steps below.
 
 - **Persona**: Titles, function and seniority in plain language, for example "VP or Head of Sales". Mapped to title (fuzzy-matched), function (revenue, marketing, engineering, product, ops, finance, hr) and seniority (c_level, vp, head, director, manager, ic).
 - **Company filters** (optional): Country, company size range and industry, for example US, 50-200, SaaS. Mapped to country (ISO 3166-1 alpha-2), employees (a range such as "50-200") and industry slugs. Default: no restriction beyond what the user states.
-- **How many** (optional): Target number of people. Default 100. Capped by the search records left in the current five-hour window.
+- **How many** (optional): Target number of people. Default 100. Capped by the search records left in the current eight-hour window.
 - **Verified email only** (optional): Whether to set has_verified_email to true so only people with a verified work email come back. Default off, so the user sees the full market first.
 - **Where it goes** (optional): A table in the chat (default) or a CSV file. Any other destination is written through the agent's own connection to that system.
 
@@ -56,7 +56,7 @@ These apply on top of the steps below.
 1. **Turn the request into filters**
    Map the persona to title, function and seniority, and the company description to country, employees and industry. If one thing is ambiguous (for example "Europe" with no countries, or "mid-market" with no headcount), ask one question, then restate the final filters in one line before spending anything.
 2. **Check limits and plan the run** · `get_usage`
-   Call get_usage (it costs nothing). Read search records left in the five-hour window and the week, and concurrent searches allowed. If the target count exceeds what is left, tell the user the number you can return now and when the window resets, and lower the target rather than running into a 429. On the free plan, note that the 1,000 free records are shared with enrichment.
+   Call get_usage (it costs nothing). Read search records left in the eight-hour window and the week, and concurrent searches allowed. If the target count exceeds what is left, tell the user the number you can return now and when the window resets, and lower the target rather than running into a 429. On the free plan, note that the 1,000 free records are shared with enrichment.
 3. **Probe the filters with one record** · `search_people`
    Call search_people with the planned filters and limit 1. Check the returned person against the intent: title, seniority, company size, country and the match_reasons. If the result is wrong, adjust filters and probe again. If it is empty, it used no records; loosen one filter at a time (title variants first, then industry, then size) and report each change.
 4. **Run the search and page through results** · `search_people`
@@ -96,7 +96,7 @@ Illustrative output.
 
 ## Cost and limits
 
-search_people uses 1 search record per person returned and 1 request per call; an empty result uses 0 records and 1 request, and get_usage costs nothing. Search records draw on the search meters only: Solo 500 per five hours and 2,500 per week, Pro 7,500 and 37,500, Team 75,000 and 375,000, Max 112,500 and 562,500. On Free, the 1,000 one-time records are shared with enrichment and do not refill. Concurrent searches are capped at 3 on Solo, 5 on Pro and 8 on Team and Max. The skill checks get_usage first, probes with limit 1, pages with cursors, reads the usage object on each response, and uses Idempotency-Keys so retries after a 429 never count records twice. It uses no enrichment records and no scrape units.
+search_people uses 1 search record per person returned and 1 request per call; an empty result uses 0 records and 1 request, and get_usage costs nothing. Search records draw on the search meters only: Solo 500 per eight hours and 2,500 per week, Pro 7,500 and 37,500, Team 75,000 and 375,000, Max 112,500 and 562,500. On Free, the 1,000 one-time records are shared with enrichment and do not refill. Concurrent searches are capped at 3 on Solo, 5 on Pro and 8 on Team and Max. The skill checks get_usage first, probes with limit 1, pages with cursors, reads the usage object on each response, and uses Idempotency-Keys so retries after a 429 never count records twice. It uses no enrichment records and no scrape units.
 
 ## What it doesn't do
 

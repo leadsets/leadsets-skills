@@ -56,7 +56,7 @@ These apply on top of the steps below.
 1. **Confirm the brief**
    Confirm the competitor domains, buyer roles and contacts per customer. Ask one question only if the buyer persona is ambiguous. Tell the user scraping needs a paid plan with scrape units; it is not available on Free.
 2. **Check limits and plan the run** · `get_usage`
-   Call get_usage. Read search records left in the five-hour window and the week, concurrent searches and scrape_units. If scrape units are zero or the account is on Free, stop and explain that scrape_company needs a paid plan with a units add-on. Estimate search records as customers found times contacts per customer and warn if it would cross the window.
+   Call get_usage. Read search records left in the eight-hour window and the week, concurrent searches and scrape_units. If scrape units are zero or the account is on Free, stop and explain that scrape_company needs a paid plan with a units add-on. Estimate search records as customers found times contacts per customer and warn if it would cross the window.
 3. **Scrape the competitor's site** · `scrape_company`
    Call scrape_company once per competitor domain. Collect customers named, case study pages and key links. Record pages_read and units_used. Each customer must carry its evidence: logo or case study, plus the source page URL. If no customers are named, report that and stop for that competitor; do not invent accounts.
 4. **Resolve customers to domains**

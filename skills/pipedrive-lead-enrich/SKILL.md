@@ -55,7 +55,7 @@ These apply on top of the steps below.
 1. **Pull the leads and plan the work**
    Read the selected leads through the agent's own Pipedrive connection. For each lead collect name, organization name, organization domain, any profile URL and any existing email or title. Skip leads that already have every target field filled. Deduplicate people by email or name plus domain, and build a list of unique organization domains so each company is enriched once. If no lead has a usable name plus company or domain, stop and say so.
 2. **Check remaining limits** · `get_usage`
-   Call get_usage (free). Needed enrichment records are at most the number of leads to enrich plus the number of unique domains. Compare that with enrichment records left in the five-hour window and the week. If the run would cross a window, tell the user, process what fits now and queue the rest for after resets_at. If the account is on Free, note that the 1,000 one-time records are shared with search and do not refill.
+   Call get_usage (free). Needed enrichment records are at most the number of leads to enrich plus the number of unique domains. Compare that with enrichment records left in the eight-hour window and the week. If the run would cross a window, tell the user, process what fits now and queue the rest for after resets_at. If the account is on Free, note that the 1,000 one-time records are shared with search and do not refill.
 3. **Probe with one lead** · `enrich_person`
    Call enrich_person for a single lead with the richest input (profile URL if present, otherwise name plus company domain). Confirm the returned person is the same person and the company matches the Pipedrive organization before running the batch. If the match looks wrong, adjust which inputs are sent and probe again rather than spending records on the whole list.
 4. **Enrich each person** · `enrich_person`
@@ -94,7 +94,7 @@ Illustrative output.
 
 ## Cost and limits
 
-Each enrich_person call that returns data uses 1 enrichment record, and each enrich_company call that returns data uses 1 enrichment record. Emails from enrich_person are already verified, so there is no separate verify_email charge. No match (404) and empty results use no records but count as one request; the request limit is five times the record allowance, so normal retries are safe. The skill uses no search records and no scrape units. On Solo that is 1,000 enrichment records per five hours and 5,000 per week; Free has 1,000 one-time records shared with search. The skill calls get_usage first, enriches each organization only once, sends Idempotency-Keys so retries never double-count, waits on 429 Retry-After, and splits runs that would cross a window.
+Each enrich_person call that returns data uses 1 enrichment record, and each enrich_company call that returns data uses 1 enrichment record. Emails from enrich_person are already verified, so there is no separate verify_email charge. No match (404) and empty results use no records but count as one request; the request limit is five times the record allowance, so normal retries are safe. The skill uses no search records and no scrape units. On Solo that is 1,000 enrichment records per eight hours and 5,000 per week; Free has 1,000 one-time records shared with search. The skill calls get_usage first, enriches each organization only once, sends Idempotency-Keys so retries never double-count, waits on 429 Retry-After, and splits runs that would cross a window.
 
 ## What it doesn't do
 

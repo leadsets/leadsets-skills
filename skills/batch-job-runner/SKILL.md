@@ -1,6 +1,6 @@
 ---
 name: batch-job-runner
-description: "Runs large enrich_person jobs in batches sized to the remaining Leadsets limits, checkpoints progress, pauses on 429s and resumes when windows refill, then returns a segmented result file with a progress report. Use when someone says \"enrich this whole file\", \"run this overnight\", \"resume the batch\", \"don't stall on limits\" or hands over a list larger than one five-hour window."
+description: "Runs large enrich_person jobs in batches sized to the remaining Leadsets limits, checkpoints progress, pauses on 429s and resumes when windows refill, then returns a segmented result file with a progress report. Use when someone says \"enrich this whole file\", \"run this overnight\", \"resume the batch\", \"don't stall on limits\" or hands over a list larger than one eight-hour window."
 license: MIT
 metadata:
   title: "Batch job runner"
@@ -14,7 +14,7 @@ metadata:
 
 # Batch job runner
 
-Takes a list too big for one five-hour window and works through it with enrich_person, checking get_usage before every batch, pausing cleanly on limits and picking up exactly where it stopped. Built for GTM engineers and agencies who want a large enrichment job finished without babysitting it or paying for the same record twice.
+Takes a list too big for one eight-hour window and works through it with enrich_person, checking get_usage before every batch, pausing cleanly on limits and picking up exactly where it stopped. Built for GTM engineers and agencies who want a large enrichment job finished without babysitting it or paying for the same record twice.
 
 **Category:** Usage and ops · **Outcome:** Get verified contact data · **Tools:** `get_usage`, `enrich_person`
 
@@ -46,7 +46,7 @@ These apply on top of the steps below.
 ## What you give it
 
 - **Input list**: A CSV, Google Sheet tab or CRM export with one person per row: LinkedIn URL, or name plus company domain, or an existing work email. The agent reads it through its own connection to that system.
-- **Batch size** (optional): Rows per batch. Default: the smaller of 500 or the enrichment records left in the current five-hour window minus a 10% buffer, recalculated before every batch.
+- **Batch size** (optional): Rows per batch. Default: the smaller of 500 or the enrichment records left in the current eight-hour window minus a 10% buffer, recalculated before every batch.
 - **Usage ceiling** (optional): Maximum share of the weekly enrichment allowance this job may use. Default 80%, so other work still has room.
 - **Destination** (optional): Where results go: CSV (default), a Google Sheet, or write-back to the source CRM through the agent's own connection.
 - **Checkpoint location** (optional): Where progress is saved so the job can resume. Default: a status column on the input file plus a small run log next to it.
@@ -56,7 +56,7 @@ These apply on top of the steps below.
 1. **Load, dedupe and checkpoint the input**
    Read the list, drop exact duplicates by LinkedIn URL, email or name plus domain, and skip rows already marked done from an earlier run. Add a status column (pending, done, not_found, error) and record the total. Report how many rows are new work.
 2. **Check limits and plan the run** · `get_usage`
-   Call get_usage (free). Read enrichment records_5h, records_week and resets_at. Compute how many batches fit in this window, how many windows the job needs, and whether it fits under the usage ceiling this week. If on Free, compare the job to the free records left and warn that they do not refill. Show the plan and wait for a yes on jobs that span more than one window.
+   Call get_usage (free). Read enrichment records_window, records_week and resets_at. Compute how many batches fit in this window, how many windows the job needs, and whether it fits under the usage ceiling this week. If on Free, compare the job to the free records left and warn that they do not refill. Show the plan and wait for a yes on jobs that span more than one window.
 3. **Probe with one record** · `enrich_person`
    Call enrich_person on the first pending row only. Confirm the input columns map correctly and the response has current role, company, work_email with status, and a usage object. If it returns 400 invalid_request, fix the mapping before going further. 404 not_found on the probe is fine; try a second row.
 4. **Run batches inside the window** · `enrich_person`
@@ -96,7 +96,7 @@ Illustrative output.
 
 ## Cost and limits
 
-enrich_person uses 1 enrichment record per record returned and 1 request per call; 404 not_found and errors use no records but still count as requests, and the request limit is five times the record allowance. Emails from enrich_person are already verified, so the skill does not call verify_email again. get_usage and job status checks cost nothing. Enrichment limits per five hours and per week are 1k/5k on Solo, 15k/75k on Pro, 150k/750k on Team, 225k/1.125M on Max; Free is 1,000 records once, shared with search, and returns 402 when used up. The skill sizes each batch to what get_usage reports, uses Idempotency-Keys so retries never double-count, waits out Retry-After on 429 window_full, stops at weekly_limit until resets_at, and respects the user's weekly ceiling. No scrape units are used.
+enrich_person uses 1 enrichment record per record returned and 1 request per call; 404 not_found and errors use no records but still count as requests, and the request limit is five times the record allowance. Emails from enrich_person are already verified, so the skill does not call verify_email again. get_usage and job status checks cost nothing. Enrichment limits per eight hours and per week are 1k/5k on Solo, 15k/75k on Pro, 150k/750k on Team, 225k/1.125M on Max; Free is 1,000 records once, shared with search, and returns 402 when used up. The skill sizes each batch to what get_usage reports, uses Idempotency-Keys so retries never double-count, waits out Retry-After on 429 window_full, stops at weekly_limit until resets_at, and respects the user's weekly ceiling. No scrape units are used.
 
 ## What it doesn't do
 

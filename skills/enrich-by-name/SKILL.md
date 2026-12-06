@@ -54,7 +54,7 @@ These apply on top of the steps below.
 1. **Normalize the input**
    Parse each row into full name, company and domain. If a company has no domain and the right one is not obvious, ask the user once for the missing domains rather than guessing. Drop exact duplicate rows and note how many were removed.
 2. **Check limits and plan the run** · `get_usage`
-   Call get_usage (free). Estimate cost as up to about 25 search records per person (one page of results) plus 1 enrichment record per matched person. If the estimate exceeds what is left in the five-hour search or enrichment window, or the free records, tell the user and split the list into batches that fit.
+   Call get_usage (free). Estimate cost as up to about 25 search records per person (one page of results) plus 1 enrichment record per matched person. If the estimate exceeds what is left in the eight-hour search or enrichment window, or the free records, tell the user and split the list into batches that fit.
 3. **Probe with one person** · `search_people`
    For the first person, call search_people with company_domain set to their domain, title set to the title hint if given, and limit 1. Confirm the filters return data and that the response shape and usage object look right before running the rest. An empty result costs 0 records.
 4. **Find each person at their company** · `search_people`
@@ -91,7 +91,7 @@ Illustrative output.
 
 ## Cost and limits
 
-search_people uses 1 search record per person returned, so each lookup costs up to the page size (25 by default) and an empty search costs 0 records but still 1 request. enrich_person uses 1 enrichment record per matched person, and its emails are already verified at no extra charge. Records count only when data comes back. The skill calls get_usage first (free), narrows searches with title or function to keep pages small, caps paging at two pages per person, and splits long lists across five-hour windows. It works on the free plan's 1,000 one-time records and uses no scrape units.
+search_people uses 1 search record per person returned, so each lookup costs up to the page size (25 by default) and an empty search costs 0 records but still 1 request. enrich_person uses 1 enrichment record per matched person, and its emails are already verified at no extra charge. Records count only when data comes back. The skill calls get_usage first (free), narrows searches with title or function to keep pages small, caps paging at two pages per person, and splits long lists across eight-hour windows. It works on the free plan's 1,000 one-time records and uses no scrape units.
 
 ## Edge cases
 

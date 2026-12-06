@@ -54,7 +54,7 @@ These apply on top of the steps below.
 1. **Confirm who the person is**
    Restate the person as name, company and domain. If only a first name or only a company is given, or the name is common and no company or URL is provided, ask one question to pin it down. Do not spend records on a guess.
 2. **Check remaining limits** · `get_usage`
-   Call get_usage (free) and read the enrichment records left in the current five-hour window and week, or the free records left on the free plan. This run needs 1 record for enrich_person plus 1 per candidate email to verify. If there is not enough, tell the user when the window resets and stop.
+   Call get_usage (free) and read the enrichment records left in the current eight-hour window and week, or the free records left on the free plan. This run needs 1 record for enrich_person plus 1 per candidate email to verify. If there is not enough, tell the user when the window resets and stop.
 3. **Enrich the person** · `enrich_person`
    Call enrich_person with the LinkedIn URL, or with name plus company domain. Send an Idempotency-Key so a retry never counts twice. Record current role, company, domain, the work email if one comes back, its status, confidence and checked_at. On 404 not_found, note that Leadsets has no record for this input and continue to step 5 only if the user supplied candidates. On 402 free_records_exhausted, ask the user to upgrade and stop. On 429 window_full, wait for Retry-After and retry with the same key.
 4. **Check the identity and the company**
@@ -94,7 +94,7 @@ Illustrative output.
 
 ## Cost and limits
 
-get_usage costs nothing. enrich_person uses 1 enrichment record when data comes back and 0 records on a 404, though every call counts as 1 request. The email it returns is already verified with no second charge. Each standalone verify_email call uses 1 per email and counts toward the enrichment limit. A typical run uses 1 to 3 enrichment records, so it fits easily on the free plan's 1,000 one-time records and on any paid plan's five-hour window. The skill checks get_usage first, sends Idempotency-Keys so retries never double count, waits out a 429 using Retry-After, and stops on 402 free_records_exhausted. No scrape units are used. For more than a handful of people, use the Bulk enrich a CSV skill instead.
+get_usage costs nothing. enrich_person uses 1 enrichment record when data comes back and 0 records on a 404, though every call counts as 1 request. The email it returns is already verified with no second charge. Each standalone verify_email call uses 1 per email and counts toward the enrichment limit. A typical run uses 1 to 3 enrichment records, so it fits easily on the free plan's 1,000 one-time records and on any paid plan's eight-hour window. The skill checks get_usage first, sends Idempotency-Keys so retries never double count, waits out a 429 using Retry-After, and stops on 402 free_records_exhausted. No scrape units are used. For more than a handful of people, use the Bulk enrich a CSV skill instead.
 
 ## Edge cases
 
