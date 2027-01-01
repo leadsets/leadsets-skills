@@ -1,6 +1,6 @@
 ---
 name: hiring-to-pain
-description: "Reads open roles from company careers pages with scrape_jobs and turns each posting into the likely business pain behind the hire and a matching outreach angle, with the posting evidence attached. Needs scrape units on a paid Leadsets plan. Use when someone asks what a company's job posts say about its problems, wants hiring-based message angles, or says \"map hiring to pain\" or \"why are they hiring\"."
+description: "Reads open roles from company careers pages with scrape_jobs and turns each posting into the likely business pain behind the hire and a matching outreach angle, with the posting evidence attached. Uses scrape units, included on every Leadsets plan. Use when someone asks what a company's job posts say about its problems, wants hiring-based message angles, or says \"map hiring to pain\" or \"why are they hiring\"."
 license: MIT
 metadata:
   title: "Hiring-to-pain mapper"
@@ -21,7 +21,7 @@ Turns a list of target domains into a table of open roles, the pain each hire mo
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=hiring-to-pain)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=hiring-to-pain)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=hiring-to-pain)).
 
 ## Rules for every run
 
@@ -57,7 +57,7 @@ These apply on top of the steps below.
 1. **Confirm inputs and the offer**
    Restate the domain list, what you sell, the roles of interest and the recency window. Dedupe domains and normalise them (strip paths, lowercase). Ask one question if the offer or the domain list is ambiguous. Do not start scraping until the offer is clear enough to judge relevance.
 2. **Check scrape units and plan the run** · `get_usage`
-   Call get_usage (free) and read scrape_units. scrape_jobs costs 1 unit per open role returned, so set limit (for example 10) and budget up to that many units per domain. If the account is on Free or has no scrape units, stop and tell the user scraping is a paid add-on in unit packs. If units are short, propose the highest-priority subset of domains and ask before continuing.
+   Call get_usage (free) and read scrape_units. scrape_jobs costs 1 unit per open role returned, so set limit (for example 10) and budget up to that many units per domain. If scrape_units (included plus pack units left) is zero, stop and tell the user: on Free the 50 included units are used up and a paid plan includes more every month; on a paid plan the included units start again at scrape_included_resets_at, or they can add a scrape unit pack. If units are short, propose the highest-priority subset of domains and ask before continuing.
 3. **Probe with one domain** · `scrape_jobs`
    Call scrape_jobs on the first domain only. Check that roles come back with titles and dates and note whether description text, team or location are present, since that decides how much evidence each pain can cite. Confirm units used from the response. If the probe returns nothing, try the careers page URL directly before moving on.
 4. **Scrape the remaining careers pages** · `scrape_jobs`
@@ -99,7 +99,7 @@ Illustrative output.
 
 ## Cost and limits
 
-scrape_jobs costs 1 scrape unit per open role returned (capped with limit) and uses no search or enrichment records. Scraping is not available on the Free plan; it is an add-on on every paid plan, sold in packs of 1,000, 5,000 or 20,000 units that do not expire while subscribed. get_usage is free and is called before the run and every 25 domains to confirm units remain. The skill probes one domain first so a bad input costs one domain, not the whole list. On a 429 it waits for Retry-After and retries; blocked calls count against nothing. Leadsets reads public careers pages only and respects robots signals, so some pages may return nothing.
+scrape_jobs costs 1 scrape unit per open role returned (capped with limit) and uses no search or enrichment records. Every plan includes scrape units (Free: 50 for the life of the account; Solo 500, Pro 2,500 and Max 10,000 to 40,000 a month, renewing each billing month with no rollover), and paid plans can add packs of 1,000, 5,000 or 20,000 units, spent after the included units; packs don't renew. get_usage is free and is called before the run and every 25 domains to confirm units remain. The skill probes one domain first so a bad input costs one domain, not the whole list. On a 429 it waits for Retry-After and retries; blocked calls count against nothing. Leadsets reads public careers pages only and respects robots signals, so some pages may return nothing.
 
 ## What it doesn't do
 

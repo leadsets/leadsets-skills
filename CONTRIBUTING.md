@@ -8,7 +8,7 @@ Not ready to write one? [Open a skill idea](https://github.com/leadsets/leadsets
 
 - **One job per skill.** "Build an outbound prospect list" is a skill; "do all my prospecting" isn't.
 - **Check it's new.** Search the [skills index](README.md#skills) for something similar. Improving an existing skill is just as welcome.
-- **Test it for real.** Run it in at least one agent (Claude, ChatGPT, Cursor or another MCP client) connected to Leadsets. The free plan's 1,000 records are enough.
+- **Test it for real.** Run it in at least one agent (Claude, ChatGPT, Cursor or another MCP client) connected to Leadsets. The free plan (1,000 enrichment and 100 search records plus 50 scrape units, lifetime) is enough.
 
 ## Step by step
 

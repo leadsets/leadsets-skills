@@ -21,7 +21,7 @@ Takes a prospect list and returns one short opening line per person, each built 
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=first-line-writer)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=first-line-writer)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=first-line-writer)).
 
 ## Rules for every run
 
@@ -57,7 +57,7 @@ These apply on top of the steps below.
 1. **Read the list and group by domain**
    Load the prospect list through your own connection to the file, sheet or sequencer. Normalise domains (lowercase, strip www and paths), drop exact duplicate rows, and build a unique domain list. Every company is scraped once and its facts are shared by all prospects there. Confirm what the user sells and the line style if either is missing, in one question.
 2. **Check scrape units before spending** · `get_usage`
-   Call get_usage (free) and read scrape_units. Estimate the run: unique domains times the pages scrape_company reads per domain, plus careers pages for scrape_jobs. If units are short or the account is on Free, stop and tell the user: scraping is a paid add-on in units, packs start at $9 for 1,000. Offer to run the domains that fit first, ordered as they appear in the list.
+   Call get_usage (free) and read scrape_units. Estimate the run: unique domains times the pages scrape_company reads per domain, plus careers pages for scrape_jobs. scrape_units is included plus pack units left. If it is short, stop and tell the user: on Free the 50 included units are the total; on a paid plan included units start again at scrape_included_resets_at, or they can add a pack (from $9 for 1,000 units). Offer to run the domains that fit first, ordered as they appear in the list.
 3. **Probe with one domain** · `scrape_company`
    Call scrape_company on the first domain only. Check the result has usable fields (what they sell, who they sell to, customers named, key links) and note units_used to refine the estimate. Draft one sample line and show it to the user before scraping the rest, so style problems are caught on one unit spend, not hundreds.
 4. **Scrape every company site** · `scrape_company`
@@ -96,7 +96,7 @@ Illustrative output.
 
 ## Cost and limits
 
-scrape_company and scrape_jobs use scrape units only: scrape_company 1 unit per page read, with capped page depth, and scrape_jobs 1 unit per open role returned, capped with limit. They use no search or enrichment records. Scraping is not available on the Free plan; it is an add-on on every paid plan, with packs of $9 for 1,000, $19 for 5,000 and $49 for 20,000 units that do not expire while subscribed. The skill keeps cost down by scraping each domain once and sharing facts across prospects, probing one domain first, and checking get_usage (free) before the run. On a 429 it waits for Retry-After and resumes; blocked calls count against nothing.
+scrape_company and scrape_jobs use scrape units only: scrape_company 1 unit per page read, with capped page depth, and scrape_jobs 1 unit per open role returned, capped with limit. They use no search or enrichment records. Every plan includes scrape units (Free: 50 for the life of the account; Solo 500, Pro 2,500 and Max 10,000 to 40,000 a month, renewing each billing month with no rollover). Paid plans can add packs ($9 for 1,000, $19 for 5,000, $49 for 20,000 units), spent after the included units; packs don't renew. The skill keeps cost down by scraping each domain once and sharing facts across prospects, probing one domain first, and checking get_usage (free) before the run. On a 429 it waits for Retry-After and resumes; blocked calls count against nothing.
 
 ## What it doesn't do
 

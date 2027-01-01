@@ -21,7 +21,7 @@ Takes a whole file of contacts and returns the same file with current role, comp
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=bulk-enrich-csv)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=bulk-enrich-csv)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=bulk-enrich-csv)).
 
 ## Rules for every run
 
@@ -56,7 +56,7 @@ These apply on top of the steps below.
 1. **Read the file and plan the rows**
    Open the file, confirm the column mapping with the user if headers are ambiguous, and assign each row a stable row_id. Drop exact duplicates (same LinkedIn URL, or same name plus domain) and mark them skipped_duplicate. Mark rows with no usable identifier as skipped_no_identifier. Report the count of enrichable rows before moving on.
 2. **Check limits and size the batches** · `get_usage`
-   Call get_usage and read enrichment records left in the eight-hour window and in the week (on the free plan, the remaining free records, shared with search). Set batch size to the smaller of 100 rows and what is left in the window. If the file needs more records than the window or week allows, tell the user how many rows fit now, how many will run after the reset time get_usage returned, and whether to split across windows or submit the remaining rows as an async job. Do not start until the user accepts the plan when the file will not fit in the current window.
+   Call get_usage and read enrichment records left in the eight-hour window and in the week (on the free plan, the remaining lifetime free enrichment records). Set batch size to the smaller of 100 rows and what is left in the window. If the file needs more records than the window or week allows, tell the user how many rows fit now, how many will run after the reset time get_usage returned, and whether to split across windows or submit the remaining rows as an async job. Do not start until the user accepts the plan when the file will not fit in the current window.
 3. **Probe with one row** · `enrich_person`
    Call enrich_person on the first enrichable row only. Confirm the mapping worked: the returned name and company should match the input, and the work_email should carry a status. If it returns 404 not_found, try one more row before concluding the mapping is wrong. If it returns 400 invalid_request, fix the field mapping named in the message and probe again. Do not continue until one row comes back correctly.
 4. **Enrich in batches, checking limits before each one** · `enrich_person`
@@ -94,7 +94,7 @@ Illustrative output.
 
 ## Cost and limits
 
-Each row that comes back with data uses 1 enrichment record; rows that return nothing use no records but still count as 1 request, and the request limit is five times the record allowance, so normal retries never hit it. Emails from enrich_person are already verified, so there is no second verify_email charge. get_usage costs nothing and runs before every batch. On Solo the window is 1,000 enrichment records per eight hours and 5,000 per week (Pro 15k and 75k, Team 150k and 750k, Max 225k and 1.125M); on Free the 1,000 one-time records are shared with search and do not refill. When a file is bigger than what is left, the skill splits it across rolling windows or submits the rest as an async job, and Idempotency-Keys on every call mean a retried row is never counted twice. A 429 blocked call counts against nothing.
+Each row that comes back with data uses 1 enrichment record; rows that return nothing use no records but still count as 1 request, and the request limit is five times the record allowance, so normal retries never hit it. Emails from enrich_person are already verified, so there is no second verify_email charge. get_usage costs nothing and runs before every batch. On Solo the window is 750 enrichment records per eight hours and 3,750 per week (Pro 11,250 and 56,250, Max 75k and 375k at Level 1 up to 187.5k and 937.5k at Level 4); on Free the free records (1,000 enrichment, 100 search) are lifetime and do not refill. When a file is bigger than what is left, the skill splits it across rolling windows or submits the rest as an async job, and Idempotency-Keys on every call mean a retried row is never counted twice. A 429 blocked call counts against nothing.
 
 ## What it doesn't do
 

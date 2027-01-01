@@ -21,7 +21,7 @@ Takes a list of email addresses from a CSV, a Google Sheet or a pasted column an
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=list-cleaner)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=list-cleaner)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=list-cleaner)).
 
 ## Rules for every run
 
@@ -93,7 +93,7 @@ Illustrative output.
 
 ## Cost and limits
 
-Each standalone verify_email uses 1 record per email and counts toward the enrichment limit (Solo 1k per eight hours and 5k per week, Pro 15k and 75k, Team 150k and 750k, Max 225k and 1.125M). On Free it draws from the 1,000 one-time records shared across search and enrichment. Every call counts as one request, but the request limit is five times the record allowance, so retries do not hit it. Errors and blocked 429 calls use no records. get_usage is free and runs first, and deduping before verifying avoids paying twice for the same address. Lists larger than the remaining window are split across windows or submitted as a bulk async job on paid plans. No scrape units are used.
+Each standalone verify_email uses 1 record per email and counts toward the enrichment limit (Solo 750 per eight hours and 3,750 per week, Pro 11,250 and 56,250, Max 75k and 375k at Level 1 up to 187.5k and 937.5k at Level 4). On Free it draws from the lifetime 1,000 free enrichment records. Every call counts as one request, but the request limit is five times the record allowance, so retries do not hit it. Errors and blocked 429 calls use no records. get_usage is free and runs first, and deduping before verifying avoids paying twice for the same address. Lists larger than the remaining window are split across windows or submitted as a bulk async job on paid plans. No scrape units are used.
 
 ## What it doesn't do
 

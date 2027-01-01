@@ -21,7 +21,7 @@ Takes a campaign that is already loaded in your sequencer, re-verifies every add
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=pre-send-check)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=pre-send-check)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=pre-send-check)).
 
 ## Rules for every run
 
@@ -95,7 +95,7 @@ Illustrative output.
 
 ## Cost and limits
 
-Each address checked with verify_email counts toward the enrichment limit (1 per email), and every call counts as one request, hit or miss; the request limit is five times the record allowance, so normal retries do not hit it. The skill calls get_usage first (free), probes with one address, then sizes batches to what is left: for example Solo allows 1,000 enrichment records per eight hours and 5,000 per week, so a larger campaign is split across windows with the earliest-sending contacts first. On the free plan checks draw on the 1,000 one-time records shared with search. Over a limit the API returns 429 with Retry-After and the blocked call counts against nothing. Bulk async verification jobs are available on paid plans. No search records or scrape units are used.
+Each address checked with verify_email counts toward the enrichment limit (1 per email), and every call counts as one request, hit or miss; the request limit is five times the record allowance, so normal retries do not hit it. The skill calls get_usage first (free), probes with one address, then sizes batches to what is left: for example Solo allows 750 enrichment records per eight hours and 3,750 per week, so a larger campaign is split across windows with the earliest-sending contacts first. On the free plan checks draw on the 1,000 enrichment and 100 search records for the life of the account. Over a limit the API returns 429 with Retry-After and the blocked call counts against nothing. Bulk async verification jobs are available on paid plans. No search records or scrape units are used.
 
 ## What it doesn't do
 

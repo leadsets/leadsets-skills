@@ -21,7 +21,7 @@ Turns a big job, like enriching a 4,000-row CSV or searching for 2,000 prospects
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=usage-planner)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=usage-planner)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=usage-planner)).
 
 ## Rules for every run
 
@@ -56,13 +56,13 @@ These apply on top of the steps below.
 1. **Confirm the job and its meters**
    Restate the job as tool calls and counts. Map each tool to its meter: search_people and search_companies use search records; enrich_person, enrich_company and standalone verify_email use enrichment records; scrape_company and scrape_jobs use scrape units. If the job enriches with enrich_person, do not plan a second verify_email pass on those emails: they are already verified. Ask one question only if the size or tool is unclear.
 2. **Read every meter** · `get_usage`
-   Call get_usage. Record, for search and enrichment separately, records_8h, requests_8h (the rolling 8-hour window) and records_week as [used, limit], plus resets_at, concurrent_searches and scrape_units. Identify the plan from the limits. If the account is on Free, note the one-time 1,000 records shared across search and enrichment, and that scrape_company and scrape_jobs are not available.
+   Call get_usage. Record, for search and enrichment separately, records_8h, requests_8h (the rolling 8-hour window) and records_week as [used, limit], plus resets_at, concurrent_searches and scrape_units (the total left), with scrape_included_left, scrape_purchased_left and scrape_included_resets_at. Identify the plan from plan_tier (for example solo_v2, pro_v2 or max_level_2_v2). If the account is on Free, note the lifetime free records (1,000 enrichment and 100 search) and the 50 lifetime scrape units, which do not refill.
 3. **Estimate the spend**
    Estimate records as 1 per record returned for search and enrichment (search_people: 1 for the person and 1 for their company unless include_company is false, plus 1 enrichment record per email with include_emails), 1 per email for standalone verify_email and 1 scrape unit per page. Treat the estimate as an upper bound: records count only when data comes back, so misses and empty searches use none, but every call still counts as a request. Check requests too; the request limit is five times the record limit, so it only matters for jobs with many retries or misses.
 4. **Check hard stops**
-   Before batching, stop and tell the user if: the job exceeds remaining Free records (it will end in 402 free_records_exhausted, so suggest trimming the job or upgrading); the job needs scraping and scrape_units is zero or too low; or the job exceeds the weekly records limit, in which case it must span more than one week or be submitted as an async job. Do not plan around limits with extra accounts or shared keys.
+   Before batching, stop and tell the user if: the job exceeds remaining Free records (it will end in 402 free_records_exhausted, so suggest trimming the job or upgrading); the job needs scraping and scrape_units is zero or too low (on a paid plan, say when included units start again and that packs are an option); or the job exceeds the weekly records limit, in which case it must span more than one week or be submitted as an async job. Do not plan around limits with extra accounts or shared keys.
 5. **Build the batch plan**
-   Size batch 1 to what is left in the current eight-hour window minus headroom. Size later batches to the full window limit minus headroom, scheduled at each resets_at. Keep the running total under records_week. For search, keep parallel calls at or below the plan's concurrent search limit (Solo 3, Pro 5, Team and Max 8) and page with limit up to 100 and next_cursor. For any search batch, have the runner probe with limit 1 first so a bad filter fails cheaply.
+   Size batch 1 to what is left in the current eight-hour window minus headroom. Size later batches to the full window limit minus headroom, scheduled at each resets_at. Keep the running total under records_week. For search, keep parallel calls at or below the plan's concurrent search limit (Solo 3, Pro 5, Max 8) and page with limit up to 100 and next_cursor. For any search batch, have the runner probe with limit 1 first so a bad filter fails cheaply.
 6. **Re-check between batches** · `get_usage`
    Before each batch, call get_usage again (it costs nothing) or read the usage object on the last response. If actual spend ran lower than estimated, pull the next batch forward; if higher, shrink it. Tell the runner to send an Idempotency-Key on every paid call so retries never count twice.
 7. **Set the error playbook**
@@ -84,12 +84,12 @@ A plan with three parts. 1) Meter snapshot: plan, and for search and enrichment 
 
 ## Example
 
-> I need to enrich 4,000 contacts from a CSV on the Solo plan. Plan it so it doesn't die halfway.
+> I need to enrich 3,000 contacts from a CSV on the Solo plan. Plan it so it doesn't die halfway.
 
 ```
-✓ Solo plan  ·  620 enrichment records left this window (resets 14:15)  ·  4,620 left this week
-✓ Job: 4,000 enrich_person calls  ·  up to 4,000 enrichment records, emails already verified
-✓ 5 batches: 560 now, 3 × 900 at each reset, 740 last  ·  fits weekly limit
+✓ Solo plan  ·  480 enrichment records left this window (resets 14:15)  ·  3,480 left this week
+✓ Job: 3,000 enrich_person calls  ·  up to 3,000 enrichment records, emails already verified
+✓ 5 batches: 430 now, 3 × 675 at each reset, 545 last  ·  fits weekly limit
 → Plan returned with error playbook  ·  get_usage re-check before each batch
 ```
 
@@ -97,7 +97,7 @@ Illustrative output.
 
 ## Cost and limits
 
-Planning spends nothing: get_usage uses no records and no requests. The plan is built around the meters the job will spend. Search and enrichment each have records per rolling eight hours, requests per eight hours (five times the record limit) and records per rolling week; records count only when data comes back, and every call counts as a request. Standalone verify_email counts toward enrichment; enrich_person emails are already verified at no extra cost. Scraping uses scrape units, 1 per standard page, as a paid-plan add-on, not on Free. Free accounts have 1,000 one-time records shared across search and enrichment. Over a limit the API returns 429 with Retry-After and the blocked call counts against nothing.
+Planning spends nothing: get_usage uses no records and no requests. The plan is built around the meters the job will spend. Search and enrichment each have records per rolling eight hours, requests per eight hours (five times the record limit) and records per rolling week; records count only when data comes back, and every call counts as a request. Standalone verify_email counts toward enrichment; enrich_person emails are already verified at no extra cost. Scraping uses scrape units: 1 per page read for scrape_company and 1 per role returned for scrape_jobs. Every plan includes scrape units (Free: 50 for the life of the account; Solo 500, Pro 2,500 and Max 10,000 to 40,000 a month, renewing each billing month with no rollover), and paid plans can add packs of 1,000, 5,000 or 20,000 units, spent after the included units; packs don't renew. Free accounts have 1,000 enrichment and 100 search records for the life of the account. Over a limit the API returns 429 with Retry-After and the blocked call counts against nothing.
 
 ## What it doesn't do
 

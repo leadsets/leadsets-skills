@@ -21,7 +21,7 @@ This skill takes your ICP in plain language and returns a list of the right peop
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=outbound-prospect-list)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=outbound-prospect-list)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=outbound-prospect-list)).
 
 ## Rules for every run
 
@@ -57,7 +57,7 @@ These apply on top of the steps below.
 1. **Confirm the ICP**
    Restate the ICP as filters: industry slug, employees range (for example "50-200"), country as ISO codes, seniority (c_level, vp, head, director, manager, ic), function (revenue, marketing, engineering, product, ops, finance, hr) and titles. If one element is ambiguous, such as region or seniority, ask one question and wait. Do not ask more than one question; fill the rest with sensible defaults and state them.
 2. **Check limits and plan the run** · `get_usage`
-   Call get_usage (free). Read search records left in the eight-hour window and the week, enrichment records left, and concurrent searches allowed. Plan roughly 1.3 to 1.5 people searched per contact wanted, at 2 search records each (person and company), plus one enrichment per person. If the plan does not fit the current window, tell the user the size you can deliver now and offer to finish the rest after resets_at. On the free plan, remember the 1,000 records are shared across search and enrichment and do not refill.
+   Call get_usage (free). Read search records left in the eight-hour window and the week, enrichment records left, and concurrent searches allowed. Plan roughly 1.3 to 1.5 people searched per contact wanted, at 2 search records each (person and company), plus one enrichment per person. If the plan does not fit the current window, tell the user the size you can deliver now and offer to finish the rest after resets_at. On the free plan, remember the free records (1,000 enrichment, 100 search) are lifetime and do not refill.
 3. **Probe the filters** · `search_companies`
    Call search_companies with the ICP filters (industry, headcount band, location, technology if given) and limit 1. Check that the single result actually fits the ICP and read its match_reasons. If it returns nothing (0 records, 1 request), loosen one filter at a time and probe again. If it returns a poor fit, tighten the filters before any large call.
 4. **Find matching accounts** · `search_companies`
@@ -99,10 +99,10 @@ Illustrative output.
 
 ## Cost and limits
 
-get_usage costs nothing and runs first. search_companies uses 1 search record per company and search_people 2 per person (the person and their company); a 1-person probe uses at most 2, and an empty search uses 0 records but 1 request. enrich_person uses 1 enrichment record per record returned, and its emails are already verified with no second charge. Standalone verify_email counts toward enrichment, so the skill only calls it for addresses without a status. A 100-contact list typically needs 300 to 400 search records and around 130 to 150 enrichments, which fits one eight-hour window on Solo (500 search, 1,000 enrichment) and above. On the free plan the 1,000 one-time records are shared across search and enrichment. Every request counts toward the request limit, which is five times the record allowance. On 429 window_full the skill waits Retry-After and resumes; blocked calls use no records. On weekly_limit it stops and reports progress. No scrape units are used.
+get_usage costs nothing and runs first. search_companies uses 1 search record per company and search_people 2 per person (the person and their company); a 1-person probe uses at most 2, and an empty search uses 0 records but 1 request. enrich_person uses 1 enrichment record per record returned, and its emails are already verified with no second charge. Standalone verify_email counts toward enrichment, so the skill only calls it for addresses without a status. A 100-contact list typically needs 300 to 400 search records and around 130 to 150 enrichments, which fits one eight-hour window on Pro and above; on Solo (375 search and 750 enrichment records per eight hours) it spans two windows. On the free plan the free records (1,000 enrichment, 100 search) are lifetime. Every request counts toward the request limit, which is five times the record allowance. On 429 window_full the skill waits Retry-After and resumes; blocked calls use no records. On weekly_limit it stops and reports progress. No scrape units are used.
 
 ## What it doesn't do
 
 - Send emails or start sequences; it hands the list to the CSV, sheet or LinkedCamp campaign you choose, and Leadsets is not a sending tool.
 - Round catch-all or unknown emails up to verified, or return phone numbers, which Leadsets does not offer.
-- Scrape websites or careers pages for hiring signals; use the hiring signal skills for that, which need scrape units on a paid plan.
+- Scrape websites or careers pages for hiring signals; use the hiring signal skills for that, which use scrape units (included on every plan).

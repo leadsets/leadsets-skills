@@ -21,7 +21,7 @@ Takes a list too big for one eight-hour window and works through it with enrich_
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=batch-job-runner)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=batch-job-runner)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=batch-job-runner)).
 
 ## Rules for every run
 
@@ -83,13 +83,13 @@ One file or sheet named after the job, e.g. "enrich-run-2026-11-09", with tabs (
 
 ## Example
 
-> Enrich all 4,200 contacts in leads_q4.csv with current role and work email. I'm on Solo, so spread it over as many windows as you need and tell me where it's at.
+> Enrich all 3,200 contacts in leads_q4.csv with current role and work email. I'm on Solo, so spread it over as many windows as you need and tell me where it's at.
 
 ```
-✓ 4,200 rows · 37 duplicates dropped · ✓ 940 enrichment records left this window
-✓ Plan: 5 windows, about 4,163 records, inside this week's 5,000
-✓ Batch 1–4 done: 2,100 / 4,163 · paused on window_full, resuming 14:15Z
-✓ 4,163 done · 2,988 verified · 412 catch-all · 201 unknown · 562 no email
+✓ 3,200 rows · 37 duplicates dropped · ✓ 700 enrichment records left this window
+✓ Plan: 5 windows, about 3,163 records, inside this week's 3,750
+✓ Batch 1–4 done: 1,450 / 3,163 · paused on window_full, resuming 14:15Z
+✓ 3,163 done · 2,244 verified · 309 catch-all · 151 unknown · 459 no email
 → Sheet "leads_q4 enriched" created, 5 tabs + run log
 ```
 
@@ -97,7 +97,7 @@ Illustrative output.
 
 ## Cost and limits
 
-enrich_person uses 1 enrichment record per record returned and 1 request per call; 404 not_found and errors use no records but still count as requests, and the request limit is five times the record allowance. Emails from enrich_person are already verified, so the skill does not call verify_email again. get_usage and job status checks cost nothing. Enrichment limits per eight hours and per week are 1k/5k on Solo, 15k/75k on Pro, 150k/750k on Team, 225k/1.125M on Max; Free is 1,000 records once, shared with search, and returns 402 when used up. The skill sizes each batch to what get_usage reports, uses Idempotency-Keys so retries never double-count, waits out Retry-After on 429 window_full, stops at weekly_limit until resets_at, and respects the user's weekly ceiling. No scrape units are used.
+enrich_person uses 1 enrichment record per record returned and 1 request per call; 404 not_found and errors use no records but still count as requests, and the request limit is five times the record allowance. Emails from enrich_person are already verified, so the skill does not call verify_email again. get_usage and job status checks cost nothing. Enrichment limits per eight hours and per week are 750/3,750 on Solo, 11,250/56,250 on Pro, and 75k/375k at Max Level 1 up to 187.5k/937.5k at Max Level 4; Free is 1,000 enrichment and 100 search records for the lifetime of the account, and returns 402 when used up. The skill sizes each batch to what get_usage reports, uses Idempotency-Keys so retries never double-count, waits out Retry-After on 429 window_full, stops at weekly_limit until resets_at, and respects the user's weekly ceiling. No scrape units are used.
 
 ## What it doesn't do
 

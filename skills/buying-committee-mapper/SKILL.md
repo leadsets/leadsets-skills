@@ -21,7 +21,7 @@ Takes one open deal, works out which stakeholders are missing from it, and retur
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=buying-committee-mapper)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=buying-committee-mapper)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=buying-committee-mapper)).
 
 ## Rules for every run
 
@@ -57,7 +57,7 @@ These apply on top of the steps below.
 1. **Confirm the deal and the committee**
    Resolve the account domain and list the contacts already on the deal with their titles. Map each existing contact to a committee role, list the uncovered roles, and show the plan to the user. Ask one question only if the product, the account domain or the roles to look for are ambiguous.
 2. **Check remaining limits** · `get_usage`
-   Call get_usage (costs nothing). Expect up to about 25 search records per role and one enrichment record per stakeholder you keep. If the search or enrichment window cannot cover the run, say so and reduce roles or the per-role limit before spending anything. On the free plan, note how many of the 1,000 one-time records remain.
+   Call get_usage (costs nothing). Expect up to about 25 search records per role and one enrichment record per stakeholder you keep. If the search or enrichment window cannot cover the run, say so and reduce roles or the per-role limit before spending anything. On the free plan, note how many of the lifetime free records (1,000 enrichment, 100 search) remain.
 3. **Probe the account** · `search_people`
    Call search_people with company_domain set to the account domain and limit 1. If it returns nothing, the domain may be wrong or not covered: confirm the domain with the user instead of widening filters blindly. An empty result uses no records.
 4. **Search each missing role** · `search_people`
@@ -96,7 +96,7 @@ Illustrative output.
 
 ## Cost and limits
 
-search_people uses 1 search record per person returned (include_company: false) and enrich_person 1 enrichment record per person returned; empty results and errors use no records, but every call counts as one request. Emails from enrich_person are already verified, so there is no second verification charge. The skill calls get_usage first for free, probes with a limit 1 search, keeps per-role limits at 25 or fewer, and enriches only the shortlist, so a typical account uses well under 100 search records and under 10 enrichment records. It works on the free plan's 1,000 one-time records; if they run out the API returns 402 free_records_exhausted and the skill stops and asks the user to upgrade. It stays within the plan's concurrent search limit and waits out 429s using Retry-After. No scraping, so no scrape units.
+search_people uses 1 search record per person returned (include_company: false) and enrich_person 1 enrichment record per person returned; empty results and errors use no records, but every call counts as one request. Emails from enrich_person are already verified, so there is no second verification charge. The skill calls get_usage first for free, probes with a limit 1 search, keeps per-role limits at 25 or fewer, and enriches only the shortlist, so a typical account uses well under 100 search records and under 10 enrichment records. It works on the free plan's lifetime records (1,000 enrichment, 100 search); if they run out the API returns 402 free_records_exhausted and the skill stops and asks the user to upgrade. It stays within the plan's concurrent search limit and waits out 429s using Retry-After. No scraping, so no scrape units.
 
 ## What it doesn't do
 

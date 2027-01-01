@@ -21,7 +21,7 @@ Fills the empty industry, size and location fields on your HubSpot companies fro
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=hubspot-company-enrich)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=hubspot-company-enrich)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=hubspot-company-enrich)).
 
 ## Rules for every run
 
@@ -54,7 +54,7 @@ These apply on top of the steps below.
 ## Steps
 
 1. **Check limits and plan the run** · `get_usage`
-   Call get_usage. Read enrichment records left in this eight-hour window and this week. If the target count exceeds what is left, cap this run at the remaining window, tell the user how many will wait for the reset, and give the reset time. On the free plan, remind the user the 1,000 records are one time and shared with search.
+   Call get_usage. Read enrichment records left in this eight-hour window and this week. If the target count exceeds what is left, cap this run at the remaining window, tell the user how many will wait for the reset, and give the reset time. On the free plan, remind the user the free records (1,000 enrichment, 100 search) are lifetime and do not refill.
 2. **Pull companies and build the domain queue**
    Through the agent's own HubSpot connection, read the selected companies with id, name, domain and the target properties. Skip companies with no domain and count them. Normalize domains (lowercase, strip protocol, www and paths). Drop companies where all target fields are already filled. Deduplicate by domain so several HubSpot records sharing a domain are enriched once and updated together.
 3. **Probe with one company** · `enrich_company`
@@ -95,7 +95,7 @@ Illustrative output.
 
 ## Cost and limits
 
-Each enrich_company call that returns data uses 1 enrichment record; a not_found result uses no records but still counts as 1 request. get_usage is free. HubSpot reads and writes go through the agent's own connection and use no Leadsets records. Deduplicating domains keeps spend to one record per unique company. On Solo that is up to 1,000 enrichments per eight hours and 5,000 per week; Pro 15,000 and 75,000; free accounts have 1,000 one-time records shared with search. The skill checks get_usage first, reads the usage object as it goes, waits on 429 window_full using Retry-After, stops on weekly_limit, and sends Idempotency-Keys so retries never double-count.
+Each enrich_company call that returns data uses 1 enrichment record; a not_found result uses no records but still counts as 1 request. get_usage is free. HubSpot reads and writes go through the agent's own connection and use no Leadsets records. Deduplicating domains keeps spend to one record per unique company. On Solo that is up to 750 enrichments per eight hours and 3,750 per week; Pro 11,250 and 56,250; free accounts have 1,000 enrichment and 100 search records for the life of the account. The skill checks get_usage first, reads the usage object as it goes, waits on 429 window_full using Retry-After, stops on weekly_limit, and sends Idempotency-Keys so retries never double-count.
 
 ## What it doesn't do
 

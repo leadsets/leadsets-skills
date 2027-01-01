@@ -21,7 +21,7 @@ Turns LinkedIn profile URLs into contact records: current role, company, domain 
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=enrich-from-linkedin)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=enrich-from-linkedin)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=enrich-from-linkedin)).
 
 ## Rules for every run
 
@@ -94,7 +94,7 @@ Illustrative output.
 
 ## Cost and limits
 
-enrich_person uses 1 enrichment record per profile returned with data; a not-found result uses 0 records and 1 request. Emails from enrich_person are already verified, so there is no verify_email charge. get_usage is free. Free plan: 1,000 one-time records shared across search and enrichment. Solo allows 1,000 enrichment records per eight hours and 5,000 per week, Pro 15,000 and 75,000. The skill checks get_usage first, caps the batch at what is left, and resumes after Retry-After on a 429; blocked calls count against nothing.
+enrich_person uses 1 enrichment record per profile returned with data; a not-found result uses 0 records and 1 request. Emails from enrich_person are already verified, so there is no verify_email charge. get_usage is free. Free plan: 1,000 enrichment and 100 search records, lifetime. Solo allows 750 enrichment records per eight hours and 3,750 per week, Pro 11,250 and 56,250. The skill checks get_usage first, caps the batch at what is left, and resumes after Retry-After on a 429; blocked calls count against nothing.
 
 ## What it doesn't do
 

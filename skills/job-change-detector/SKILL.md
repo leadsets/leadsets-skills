@@ -21,7 +21,7 @@ Takes a contact list you already own, re-checks every person against current Lea
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=job-change-detector)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=job-change-detector)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=job-change-detector)).
 
 ## Rules for every run
 
@@ -56,7 +56,7 @@ These apply on top of the steps below.
 1. **Load and clean the list**
    Read the list through the agent's own connection. Map columns to name, company domain, LinkedIn URL, work email, stored title and stored company. Remove exact duplicates by email or LinkedIn URL and drop rows with no usable identifier, counting them for the report. If the stored title or company column is missing, ask the user once which column holds it.
 2. **Check limits and plan batches** · `get_usage`
-   Call get_usage (free). Compare the cleaned row count with enrichment records left in the eight-hour window and the week. If the list fits, run it in one pass. If not, tell the user how many contacts run now and when the window resets, and propose splitting the rest. On the free plan, remind the user that the 1,000 records are one time and shared with search.
+   Call get_usage (free). Compare the cleaned row count with enrichment records left in the eight-hour window and the week. If the list fits, run it in one pass. If not, tell the user how many contacts run now and when the window resets, and propose splitting the rest. On the free plan, remind the user that the free records (1,000 enrichment, 100 search) are lifetime and do not refill.
 3. **Probe with one contact** · `enrich_person`
    Call enrich_person on a single row, using the strongest identifier available (LinkedIn URL, then work email, then name plus company domain). Confirm the response maps cleanly: current role, company name and domain, work email with status and checked_at. Fix the column mapping before going further if it does not.
 4. **Re-check every contact** · `enrich_person`
@@ -95,7 +95,7 @@ Illustrative output.
 
 ## Cost and limits
 
-Each enrich_person call that returns data uses 1 enrichment record and every call counts as 1 request; a not_found result uses no records. Emails returned by enrich_person are already verified, so there is no extra verify_email cost. get_usage is free and runs before the batch. On Solo the run fits 1,000 contacts per eight hours and 5,000 per week; Pro 15,000 and 75,000. Free accounts share 1,000 one-time records across search and enrichment. Lists larger than the window are split across windows, and Idempotency-Keys keep retries from counting twice. No scrape units are used.
+Each enrich_person call that returns data uses 1 enrichment record and every call counts as 1 request; a not_found result uses no records. Emails returned by enrich_person are already verified, so there is no extra verify_email cost. get_usage is free and runs before the batch. On Solo the run fits 750 contacts per eight hours and 3,750 per week; Pro 11,250 and 56,250. Free accounts have 1,000 enrichment and 100 search records for the life of the account. Lists larger than the window are split across windows, and Idempotency-Keys keep retries from counting twice. No scrape units are used.
 
 ## What it doesn't do
 

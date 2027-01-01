@@ -21,7 +21,7 @@ Turns a plain-language persona into Leadsets people filters and returns a ranked
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=search-b2b-prospects)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=search-b2b-prospects)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=search-b2b-prospects)).
 
 ## Rules for every run
 
@@ -57,7 +57,7 @@ These apply on top of the steps below.
 1. **Turn the request into filters**
    Map the persona to title, function and seniority, and the company description to country, employees and industry. If one thing is ambiguous (for example "Europe" with no countries, or "mid-market" with no headcount), ask one question, then restate the final filters in one line before spending anything.
 2. **Check limits and plan the run** · `get_usage`
-   Call get_usage (it costs nothing). Read search records left in the eight-hour window and the week, and concurrent searches allowed. Plan 2 search records (person and company) and up to 1 enrichment record (email) per person. If the target count exceeds what is left, tell the user the number you can return now and when the window resets, and lower the target rather than running into a 429. On the free plan, note that the 1,000 free records are shared with enrichment.
+   Call get_usage (it costs nothing). Read search records left in the eight-hour window and the week, and concurrent searches allowed. Plan 2 search records (person and company) and up to 1 enrichment record (email) per person. If the target count exceeds what is left, tell the user the number you can return now and when the window resets, and lower the target rather than running into a 429. On the free plan, note that the 100 free search records are lifetime and do not refill.
 3. **Probe the filters with one record** · `search_people`
    Call search_people with the planned filters and limit 1. Check the returned person against the intent: title, seniority, company size, country and the match_reasons. If the result is wrong, adjust filters and probe again. If it is empty, it used no records; loosen one filter at a time (title variants first, then industry, then size) and report each change.
 4. **Run the search and page through results** · `search_people`
@@ -97,7 +97,7 @@ Illustrative output.
 
 ## Cost and limits
 
-search_people uses 2 search records per person returned (the person and their company) and, with include_emails: true, 1 enrichment record per email returned and 1 request per call; an empty result uses 0 records and 1 request, and get_usage costs nothing. Search meters: Solo 500 per eight hours and 2,500 per week, Pro 7,500 and 37,500, Team 75,000 and 375,000, Max 112,500 and 562,500. On Free, the 1,000 one-time records are shared with enrichment and do not refill. Concurrent searches are capped at 3 on Solo, 5 on Pro and 8 on Team and Max. The skill checks get_usage first, probes with limit 1, pages with cursors, reads the usage object on each response, and uses Idempotency-Keys so retries after a 429 never count records twice. It uses no scrape units.
+search_people uses 2 search records per person returned (the person and their company) and, with include_emails: true, 1 enrichment record per email returned and 1 request per call; an empty result uses 0 records and 1 request, and get_usage costs nothing. Search meters: Solo 375 per eight hours and 1,875 per week, Pro 5,625 and 28,125, Max 37,500 and 187,500 at Level 1 up to 93,750 and 468,750 at Level 4. On Free, the free records (100 search, 1,000 enrichment) are lifetime and do not refill. Concurrent searches are capped at 3 on Solo, 5 on Pro and 8 on Max. The skill checks get_usage first, probes with limit 1, pages with cursors, reads the usage object on each response, and uses Idempotency-Keys so retries after a 429 never count records twice. It uses no scrape units.
 
 ## What it doesn't do
 

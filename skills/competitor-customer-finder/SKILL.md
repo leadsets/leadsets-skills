@@ -21,7 +21,7 @@ Turns a competitor's public customer logos and case studies into a list of named
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=competitor-customer-finder)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=competitor-customer-finder)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=competitor-customer-finder)).
 
 ## Rules for every run
 
@@ -55,9 +55,9 @@ These apply on top of the steps below.
 ## Steps
 
 1. **Confirm the brief**
-   Confirm the competitor domains, buyer roles and contacts per customer. Ask one question only if the buyer persona is ambiguous. Tell the user scraping needs a paid plan with scrape units; it is not available on Free.
+   Confirm the competitor domains, buyer roles and contacts per customer. Ask one question only if the buyer persona is ambiguous. Tell the user scraping uses scrape units: every plan includes some, and Free has 50 in total.
 2. **Check limits and plan the run** · `get_usage`
-   Call get_usage. Read search records left in the eight-hour window and the week, concurrent searches and scrape_units. If scrape units are zero or the account is on Free, stop and explain that scrape_company needs a paid plan with a units add-on. Estimate search records as customers found times contacts per customer, times 2 (person and company), plus 1 enrichment record per email, and warn if it would cross the window.
+   Call get_usage. Read search records left in the eight-hour window and the week, concurrent searches and scrape_units. If scrape_units (included plus pack units left) is zero, stop and tell the user: on Free the 50 included units are used up and a paid plan includes more every month; on a paid plan the included units start again at scrape_included_resets_at, or they can add a scrape unit pack. Estimate search records as customers found times contacts per customer, times 2 (person and company), plus 1 enrichment record per email, and warn if it would cross the window.
 3. **Scrape the competitor's site** · `scrape_company`
    Call scrape_company once per competitor domain. Collect customers named, case study pages and key links. Record pages_read and units_used. Each customer must carry its evidence: logo or case study, plus the source page URL. If no customers are named, report that and stop for that competitor; do not invent accounts.
 4. **Resolve customers to domains**
@@ -96,7 +96,7 @@ Illustrative output.
 
 ## Cost and limits
 
-scrape_company uses 1 scrape unit per page read, with capped page depth per domain; scraping is an add-on on paid plans (packs of 1k, 5k or 20k units) and is not available on Free. search_people uses 2 search records per person returned (the person and their company) and, with include_emails: true, 1 enrichment record per email returned and 1 request per call; an empty search uses 0 records. get_usage costs nothing and runs first. The skill caps contacts per customer to keep search records predictable, probes with limit 1 before batching, respects the plan's concurrent search limit, and on a 429 waits for Retry-After instead of retrying blindly; blocked calls count against nothing.
+scrape_company uses 1 scrape unit per page read, with capped page depth per domain; every plan includes scrape units (Free: 50 for the life of the account; Solo 500, Pro 2,500 and Max 10,000 to 40,000 a month, renewing each billing month with no rollover), and paid plans can add packs of 1,000, 5,000 or 20,000 units, spent after the included units; packs don't renew. search_people uses 2 search records per person returned (the person and their company) and, with include_emails: true, 1 enrichment record per email returned and 1 request per call; an empty search uses 0 records. get_usage costs nothing and runs first. The skill caps contacts per customer to keep search records predictable, probes with limit 1 before batching, respects the plan's concurrent search limit, and on a 429 waits for Retry-After instead of retrying blindly; blocked calls count against nothing.
 
 ## Edge cases
 

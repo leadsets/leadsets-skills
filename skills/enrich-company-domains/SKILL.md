@@ -21,7 +21,7 @@ Takes a list of domains and returns one row per company with industry, headcount
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=enrich-company-domains)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=enrich-company-domains)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=enrich-company-domains)).
 
 ## Rules for every run
 
@@ -93,7 +93,7 @@ Illustrative output.
 
 ## Cost and limits
 
-enrich_company uses 1 enrichment record per company returned; a 404 or empty result uses no records but still counts as one request. Requests are capped at five times the record allowance, so normal retries do not hit them. On Free, records come from the one-time 1,000 shared across search and enrichment. On paid plans the run draws on the enrichment window (Solo 1k per eight hours and 5k per week, Pro 15k and 75k, Team 150k and 750k, Max 225k and 1.125M). The skill calls get_usage first at no cost, dedupes before calling so no record is spent twice, reads the usage object on each response, and splits large lists across windows. No scrape units are used.
+enrich_company uses 1 enrichment record per company returned; a 404 or empty result uses no records but still counts as one request. Requests are capped at five times the record allowance, so normal retries do not hit them. On Free, records come from the lifetime 1,000 free enrichment records. On paid plans the run draws on the enrichment window (Solo 750 per eight hours and 3,750 per week, Pro 11,250 and 56,250, Max 75k and 375k at Level 1 up to 187.5k and 937.5k at Level 4). The skill calls get_usage first at no cost, dedupes before calling so no record is spent twice, reads the usage object on each response, and splits large lists across windows. No scrape units are used.
 
 ## What it doesn't do
 

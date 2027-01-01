@@ -21,7 +21,7 @@ Takes a list of emails, verifies every address, and returns four clean segments 
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=catch-all-segmenter)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=catch-all-segmenter)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=catch-all-segmenter)).
 
 ## Rules for every run
 
@@ -92,7 +92,7 @@ Illustrative output.
 
 ## Cost and limits
 
-Each address checked with verify_email uses 1 record from the enrichment limit (Solo 1k per 8 hours and 5k per week, Pro 15k and 75k, Team 150k and 750k, Max 225k and 1.125M), or from the 1,000 one-time free records on Free. Every call also counts as a request, but the request limit is five times the record allowance. get_usage is free and runs first. The skill dedupes before verifying, sizes batches to what is left, sends Idempotency-Keys so retries never double-count, waits out 429 Retry-After times, and on paid plans can run large lists as an async bulk job. No search records or scrape units are used.
+Each address checked with verify_email uses 1 record from the enrichment limit (Solo 750 per 8 hours and 3,750 per week, Pro 11,250 and 56,250, Max 75k and 375k at Level 1 up to 187.5k and 937.5k at Level 4), or from the 1,000 lifetime free enrichment records on Free. Every call also counts as a request, but the request limit is five times the record allowance. get_usage is free and runs first. The skill dedupes before verifying, sizes batches to what is left, sends Idempotency-Keys so retries never double-count, waits out 429 Retry-After times, and on paid plans can run large lists as an async bulk job. No search records or scrape units are used.
 
 ## What it doesn't do
 
