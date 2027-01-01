@@ -21,7 +21,7 @@ Give it one person and it returns the best work email it can stand behind, with 
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=best-work-email)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=best-work-email)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=best-work-email)).
 
 ## Rules for every run
 
@@ -95,7 +95,7 @@ Illustrative output.
 
 ## Cost and limits
 
-get_usage costs nothing. enrich_person uses 1 enrichment record when data comes back and 0 records on a 404, though every call counts as 1 request. The email it returns is already verified with no second charge. Each standalone verify_email call uses 1 per email and counts toward the enrichment limit. A typical run uses 1 to 3 enrichment records, so it fits easily on the free plan's 1,000 one-time records and on any paid plan's eight-hour window. The skill checks get_usage first, sends Idempotency-Keys so retries never double count, waits out a 429 using Retry-After, and stops on 402 free_records_exhausted. No scrape units are used. For more than a handful of people, use the Bulk enrich a CSV skill instead.
+get_usage costs nothing. enrich_person uses 1 enrichment record when data comes back and 0 records on a 404, though every call counts as 1 request. The email it returns is already verified with no second charge. Each standalone verify_email call uses 1 per email and counts toward the enrichment limit. A typical run uses 1 to 3 enrichment records, so it fits easily on the free plan's lifetime records (1,000 enrichment, 100 search) and on any paid plan's eight-hour window. The skill checks get_usage first, sends Idempotency-Keys so retries never double count, waits out a 429 using Retry-After, and stops on 402 free_records_exhausted. No scrape units are used. For more than a handful of people, use the Bulk enrich a CSV skill instead.
 
 ## Edge cases
 

@@ -21,7 +21,7 @@ Re-checks the current title of your Salesforce contacts, updates Title and senio
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=salesforce-title-refresh)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=salesforce-title-refresh)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=salesforce-title-refresh)).
 
 ## Rules for every run
 
@@ -55,7 +55,7 @@ These apply on top of the steps below.
 ## Steps
 
 1. **Check limits and plan the run** · `get_usage`
-   Call get_usage and read enrich records_8h, records_week and resets_at. One contact uses at most one enrichment record. If the contact count exceeds what is left in the eight-hour window, plan batches that fit and tell the user how many will run now and when the rest can resume. On the free plan, note that the 1,000 records are one time and shared with search.
+   Call get_usage and read enrich records_8h, records_week and resets_at. One contact uses at most one enrichment record. If the contact count exceeds what is left in the eight-hour window, plan batches that fit and tell the user how many will run now and when the rest can resume. On the free plan, note that the free records (1,000 enrichment, 100 search) are lifetime and do not refill.
 2. **Pull and dedupe contacts from Salesforce**
    Through the agent's own Salesforce connection, read Id, FirstName, LastName, Email, Account name and domain, Title, the seniority field if named, and any LinkedIn URL for the contacts in scope. Drop duplicates by Salesforce Id and by email. Set aside contacts with no email, no LinkedIn URL and no company as "insufficient input" without calling Leadsets.
 3. **Probe with one contact** · `enrich_person`
@@ -96,7 +96,7 @@ Illustrative output.
 
 ## Cost and limits
 
-enrich_person uses 1 enrichment record per contact that comes back with data; a not_found result uses no records but still counts as one request. The skill does not call search or scrape tools, so it uses no search records and no scrape units, and get_usage is free. It sizes batches to the rolling eight-hour enrichment window (for example 1,000 records on Solo, 15,000 on Pro) and the weekly limit (5,000 on Solo), reads the usage object on every response, waits out 429 window_full using Retry-After, and uses Idempotency-Keys so retries never count twice. On the free plan it draws from the one-time 1,000 records shared with search.
+enrich_person uses 1 enrichment record per contact that comes back with data; a not_found result uses no records but still counts as one request. The skill does not call search or scrape tools, so it uses no search records and no scrape units, and get_usage is free. It sizes batches to the rolling eight-hour enrichment window (for example 750 records on Solo, 11,250 on Pro) and the weekly limit (3,750 on Solo), reads the usage object on every response, waits out 429 window_full using Retry-After, and uses Idempotency-Keys so retries never count twice. On the free plan it draws from the lifetime 1,000 free enrichment records.
 
 ## Edge cases
 

@@ -21,7 +21,7 @@ Turns a target account list into a recurring alert of new VP and C-level leaders
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=new-leader-alerts)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=new-leader-alerts)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=new-leader-alerts)).
 
 ## Rules for every run
 
@@ -54,13 +54,13 @@ These apply on top of the steps below.
 ## Steps
 
 1. **Plan the run against remaining limits** · `get_usage`
-   Call get_usage and read search records left in the eight-hour window and the week, and enrichment records left. Estimate search cost as accounts x about 5 leaders per account x 2 (person and company), and enrichment as the expected number of new names (usually under 10 percent of the snapshot). If search would cross the window, split the account list into batches and tell the user how many windows the run needs. On the free plan, warn that a recurring watch draws down the 1,000 one-time records each run.
+   Call get_usage and read search records left in the eight-hour window and the week, and enrichment records left. Estimate search cost as accounts x about 5 leaders per account x 2 (person and company), and enrichment as the expected number of new names (usually under 10 percent of the snapshot). If search would cross the window, split the account list into batches and tell the user how many windows the run needs. On the free plan, warn that a recurring watch draws down the lifetime free records each run.
 2. **Load the snapshot and confirm scope**
    Read the previous snapshot if one exists and check it has person_id and company domain on every row. Confirm roles to watch. If no snapshot exists, tell the user this run creates the baseline and will report current leaders, not new ones. Ask one question only if the account list or roles are ambiguous.
 3. **Probe the filters on one account** · `search_people`
    Call search_people with company_domain set to one target domain, seniority ["vp","c_level"], any function filter, and limit 1. Check the result's match_reasons reflect seniority and company. If it returns 0 for a domain you expect to have leaders, check the domain spelling and filters before spending on the full run. An empty result uses no records.
 4. **Pull current leaders at every account** · `search_people`
-   Call search_people with company_domain set to a batch of target domains, the same seniority and function filters, and limit 100. Page with next_cursor until it is empty. Keep concurrent calls within the plan (3 Solo, 5 Pro, 8 Team and Max). On 429 window_full wait for Retry-After and retry with the same Idempotency-Key (REST API); on 429 weekly_limit stop, save progress and report the resets_at time. Record person_id, full_name, title, company domain and match_reasons for each result.
+   Call search_people with company_domain set to a batch of target domains, the same seniority and function filters, and limit 100. Page with next_cursor until it is empty. Keep concurrent calls within the plan (3 Solo, 5 Pro, 8 Max). On 429 window_full wait for Retry-After and retry with the same Idempotency-Key (REST API); on 429 weekly_limit stop, save progress and report the resets_at time. Record person_id, full_name, title, company domain and match_reasons for each result.
 5. **Diff against the snapshot**
    Match on person_id, then on name plus domain as a fallback. Flag as candidate new leaders: people not in the snapshot, and people already in the snapshot whose title moved up to VP or C-level. Note people in the snapshot who no longer appear as possible departures, but do not alert on them. Dedupe people returned under more than one domain.
 6. **Confirm each new leader and get a contact** · `enrich_person`
@@ -96,7 +96,7 @@ Illustrative output.
 
 ## Cost and limits
 
-search_people uses 2 search records per leader returned (the person and their company, which maps leaders back to accounts), so each run costs roughly twice the size of the leader snapshot; empty results use no records but still count as requests. enrich_person uses 1 enrichment record per confirmed result and runs only on new candidates, which keeps enrichment small. No verify_email calls are needed because enrich_person emails are already verified, and no scrape units are used. get_usage is free and runs first; large account lists are split across eight-hour windows (Solo allows 500 search records per eight hours and 2,500 per week). On 429 the skill waits for Retry-After or stops at a weekly limit, using Idempotency-Keys so retries never double-count. The free plan's 1,000 one-time records are shared across search and enrichment and do not refill, so a recurring watch needs a paid plan.
+search_people uses 2 search records per leader returned (the person and their company, which maps leaders back to accounts), so each run costs roughly twice the size of the leader snapshot; empty results use no records but still count as requests. enrich_person uses 1 enrichment record per confirmed result and runs only on new candidates, which keeps enrichment small. No verify_email calls are needed because enrich_person emails are already verified, and no scrape units are used. get_usage is free and runs first; large account lists are split across eight-hour windows (Solo allows 375 search records per eight hours and 1,875 per week). On 429 the skill waits for Retry-After or stops at a weekly limit, using Idempotency-Keys so retries never double-count. The free plan's records (1,000 enrichment, 100 search) are lifetime and do not refill, so a recurring watch needs a paid plan.
 
 ## What it doesn't do
 

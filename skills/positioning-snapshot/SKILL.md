@@ -21,7 +21,7 @@ Turns one domain or a short list of domains into a one-screen positioning snapsh
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=positioning-snapshot)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=positioning-snapshot)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=positioning-snapshot)).
 
 ## Rules for every run
 
@@ -56,7 +56,7 @@ These apply on top of the steps below.
 1. **Confirm the domains and the destination**
    Normalise every input to a bare domain, drop duplicates and obvious non-company domains (personal email providers, link shorteners). If a name was given instead of a domain and it is ambiguous, ask one question to confirm the right domain. Confirm where the snapshot goes; default to the chat.
 2. **Check scrape units before spending any** · `get_usage`
-   Call get_usage (it costs nothing) and read scrape_units. If scraping is not available on the account (the free plan does not include scrape_company), stop and tell the user that scraping is an add-on on paid plans billed in units, with packs from $9 for 1,000. If units left are fewer than the domain count, say how many domains fit and ask which to run first.
+   Call get_usage (it costs nothing) and read scrape_units. scrape_units is included plus pack units left. If it is zero, stop and tell the user: on Free the 50 included units are used up and a paid plan includes more every month; on a paid plan included units start again at scrape_included_resets_at, or they can add a pack (from $9 for 1,000 units). If units left are fewer than the domain count, say how many domains fit and ask which to run first.
 3. **Probe with one domain** · `scrape_company`
    Call scrape_company on the first domain only. Check that it returns products, positioning, customers named and key links, and note pages_read and units_used. Use that units_used figure to estimate the cost of the full list and tell the user before continuing if the estimate exceeds the unit budget.
 4. **Scrape the remaining domains** · `scrape_company`
@@ -93,7 +93,7 @@ Illustrative output.
 
 ## Cost and limits
 
-scrape_company uses 1 scrape unit per standard page read and does not touch search or enrichment records. Page depth per domain is capped, so one domain costs a predictable number of units; the probe on the first domain sets the estimate for the rest. Scraping is not on the free plan; it is an add-on on every paid plan, with packs of $9 for 1,000 units, $19 for 5,000 and $49 for 20,000, which do not expire while subscribed. get_usage is free and is called first to read units left. On a 429 the skill waits for Retry-After, and blocked calls count against nothing; Idempotency-Keys keep retries from counting twice.
+scrape_company uses 1 scrape unit per standard page read and does not touch search or enrichment records. Page depth per domain is capped, so one domain costs a predictable number of units; the probe on the first domain sets the estimate for the rest. Every plan includes scrape units (Free: 50 for the life of the account; Solo 500, Pro 2,500 and Max 10,000 to 40,000 a month, renewing each billing month with no rollover). Paid plans can add packs ($9 for 1,000, $19 for 5,000, $49 for 20,000 units), spent after the included units; packs don't renew. get_usage is free and is called first to read units left. On a 429 the skill waits for Retry-After, and blocked calls count against nothing; Idempotency-Keys keep retries from counting twice.
 
 ## What it doesn't do
 

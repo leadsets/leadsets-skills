@@ -21,7 +21,7 @@ Takes a name and company, or a list of them, and returns each person's current r
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=enrich-by-name)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=enrich-by-name)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=enrich-by-name)).
 
 ## Rules for every run
 
@@ -92,7 +92,7 @@ Illustrative output.
 
 ## Cost and limits
 
-search_people uses 1 search record per person returned (include_company: false), so each lookup costs up to the page size (25 by default) and an empty search costs 0 records but still 1 request. enrich_person uses 1 enrichment record per matched person, and its emails are already verified at no extra charge. Records count only when data comes back. The skill calls get_usage first (free), narrows searches with title or function to keep pages small, caps paging at two pages per person, and splits long lists across eight-hour windows. It works on the free plan's 1,000 one-time records and uses no scrape units.
+search_people uses 1 search record per person returned (include_company: false), so each lookup costs up to the page size (25 by default) and an empty search costs 0 records but still 1 request. enrich_person uses 1 enrichment record per matched person, and its emails are already verified at no extra charge. Records count only when data comes back. The skill calls get_usage first (free), narrows searches with title or function to keep pages small, caps paging at two pages per person, and splits long lists across eight-hour windows. It works on the free plan's lifetime records (1,000 enrichment, 100 search) and uses no scrape units.
 
 ## Edge cases
 

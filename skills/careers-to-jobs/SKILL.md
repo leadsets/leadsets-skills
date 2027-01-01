@@ -21,7 +21,7 @@ Turns one careers page or a list of company domains into a clean table of open r
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=careers-to-jobs)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=careers-to-jobs)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=careers-to-jobs)).
 
 ## Rules for every run
 
@@ -56,7 +56,7 @@ These apply on top of the steps below.
 1. **Confirm the company list and filters**
    Normalize every input to a domain or careers URL, remove duplicates and blank rows, and restate the role filter and recency window. Ask one question only if the filter is ambiguous, for example whether "sales" includes customer success.
 2. **Check scrape units and plan the run** · `get_usage`
-   Call get_usage and read scrape_units. Scraping is not on the Free plan; if the account has no scrape units, stop and tell the user scrape_jobs needs a paid plan with a scrape unit pack. Estimate cost as at least one unit per careers page and, if the remaining units cannot cover the list, ask whether to run a subset or stop.
+   Call get_usage and read scrape_units. If scrape_units (included plus pack units left) is zero, stop and tell the user: on Free the 50 included units are used up and a paid plan includes more every month; on a paid plan the included units start again at scrape_included_resets_at, or they can add a scrape unit pack. Estimate cost as up to limit units per domain (1 per open role returned) and, if the remaining units cannot cover the list, ask whether to run a subset or stop.
 3. **Probe with one company** · `scrape_jobs`
    Call scrape_jobs on the first domain only. Check that it returns open roles with titles and dates, note the units used, and confirm the fields map cleanly to title, team, location and posted date. If it returns nothing, check the URL before scaling up.
 4. **Scrape the remaining careers pages** · `scrape_jobs`
@@ -94,7 +94,7 @@ Illustrative output.
 
 ## Cost and limits
 
-scrape_jobs uses scrape units, not search or enrichment records: one unit per open role returned, and limit (default 25) caps the roles per domain, so one domain costs at most limit units; a domain with no roles costs nothing. Scraping is not available on the Free plan; it is an add-on on every paid plan, with packs of $9 for 1,000, $19 for 5,000 and $49 for 20,000 units that do not expire while subscribed. get_usage is free, so the skill calls it before the run and between batches, probes one domain before scaling, and asks before spending beyond what the remaining units cover. A 429 returns a Retry-After time and the blocked call counts against nothing.
+scrape_jobs uses scrape units, not search or enrichment records: one unit per open role returned, and limit (default 25) caps the roles per domain, so one domain costs at most limit units; a domain with no roles costs nothing. Every plan includes scrape units (Free: 50 for the life of the account; Solo 500, Pro 2,500 and Max 10,000 to 40,000 a month, renewing each billing month with no rollover). Paid plans can add packs ($9 for 1,000, $19 for 5,000, $49 for 20,000 units), spent after the included units; packs don't renew. get_usage is free, so the skill calls it before the run and between batches, probes one domain before scaling, and asks before spending beyond what the remaining units cover. A 429 returns a Retry-After time and the blocked call counts against nothing.
 
 ## What it doesn't do
 

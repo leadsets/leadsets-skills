@@ -21,7 +21,7 @@ Turns a company domain into a one-page brief covering what they sell, who they s
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=account-research-brief)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=account-research-brief)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=account-research-brief)).
 
 ## Rules for every run
 
@@ -55,7 +55,7 @@ These apply on top of the steps below.
 1. **Confirm domains and offer**
    Normalise the domain list (lowercase, strip https:// and paths, remove duplicates). Confirm what the user sells. If the offer is unclear, ask one question; otherwise move on.
 2. **Check limits and plan the run** · `get_usage`
-   Call get_usage (costs nothing). Read scrape_units and enrichment records left in this window and this week. scrape_company needs scrape units, which are an add-on on paid plans and not available on Free. If no units are available, tell the user and offer an enrich_company-only brief, clearly marked as partial with no products, positioning or customers named.
+   Call get_usage (costs nothing). Read scrape_units (included plus pack units left) and enrichment records left in this window and this week. scrape_company uses scrape units, which every plan includes (Free: 50 in total). If no units are left, tell the user (on a paid plan, included units start again at scrape_included_resets_at, or they can add a pack) and offer an enrich_company-only brief, clearly marked as partial with no products, positioning or customers named.
 3. **Probe with one domain** · `scrape_company`
    Call scrape_company on the first domain only. Check that sells, sells_to and key links came back, and note pages_read and units_used. Multiply units_used by the number of domains to estimate the run. If the estimate exceeds remaining units, tell the user and either trim the list or stop for confirmation.
 4. **Scrape the remaining domains** · `scrape_company`
@@ -95,7 +95,7 @@ Illustrative output.
 
 ## Cost and limits
 
-scrape_company uses 1 scrape unit per page read, with capped page depth so one domain is a predictable number of units. Scrape units are an add-on on paid plans (packs of 1,000, 5,000 or 20,000) and scraping is not on the Free plan. enrich_company uses 1 enrichment record per record returned; an empty result uses no records but still counts as one request. get_usage is free and runs first, and the one-domain probe sets the unit estimate before the batch. On 429 the skill waits for Retry-After, and blocked calls count against nothing.
+scrape_company uses 1 scrape unit per page read, with capped page depth so one domain is a predictable number of units. Every plan includes scrape units (Free: 50 for the life of the account; Solo 500, Pro 2,500 and Max 10,000 to 40,000 a month, renewing each billing month with no rollover), and paid plans can add packs of 1,000, 5,000 or 20,000 units, spent after the included units; packs don't renew. enrich_company uses 1 enrichment record per record returned; an empty result uses no records but still counts as one request. get_usage is free and runs first, and the one-domain probe sets the unit estimate before the batch. On 429 the skill waits for Retry-After, and blocked calls count against nothing.
 
 ## What it doesn't do
 

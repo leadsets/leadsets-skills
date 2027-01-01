@@ -21,7 +21,7 @@ Takes a raw list of names and company names and returns the same people as enric
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=names-to-prospects)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=names-to-prospects)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=names-to-prospects)).
 
 ## Rules for every run
 
@@ -93,7 +93,7 @@ Illustrative output.
 
 ## Cost and limits
 
-search_people uses 1 search record per person returned (include_company: false), so each row costs up to the per-row limit (default 10); adding title or country filters keeps results and records down, and empty results use no records. enrich_person uses 1 enrichment record per person returned, and its emails are already verified with no second charge. Every call counts as one request, hits and misses, but the request limit is five times the record allowance. get_usage is free and runs before the run and between batches. On the free plan the 1,000 one-time records are shared across search and enrichment, so a 180-row list can use most of them; the skill estimates first and asks before exceeding what is left. On a 429 it waits for Retry-After and retries with the same Idempotency-Key (REST API), which never double-counts. No scrape units are used.
+search_people uses 1 search record per person returned (include_company: false), so each row costs up to the per-row limit (default 10); adding title or country filters keeps results and records down, and empty results use no records. enrich_person uses 1 enrichment record per person returned, and its emails are already verified with no second charge. Every call counts as one request, hits and misses, but the request limit is five times the record allowance. get_usage is free and runs before the run and between batches. On the free plan the free records (1,000 enrichment, 100 search) are lifetime, so the 100 search records cover about 10 rows at the default per-row limit; the skill estimates first and asks before exceeding what is left. On a 429 it waits for Retry-After and retries with the same Idempotency-Key (REST API), which never double-counts. No scrape units are used.
 
 ## What it doesn't do
 

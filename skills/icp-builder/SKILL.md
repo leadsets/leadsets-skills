@@ -21,7 +21,7 @@ Turns a plain-language description of your best customers into tested, reusable 
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=icp-builder)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=icp-builder)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=icp-builder)).
 
 ## Rules for every run
 
@@ -96,7 +96,7 @@ Illustrative output.
 
 ## Cost and limits
 
-get_usage is free. search_companies uses 1 search record per record returned and 1 request per call; an empty probe uses 0 records. A typical run spends 11 to 25 search records (one 1-record probe plus up to three 10-record samples), well inside Solo's 500 search records per eight hours; on Free they come out of the 1,000 one-time records shared by search and enrichment. Probes run one at a time, so the plan's concurrent-search limit is never reached. On 429 the skill waits for Retry-After, and the blocked call counts against nothing.
+get_usage is free. search_companies uses 1 search record per record returned and 1 request per call; an empty probe uses 0 records. A typical run spends 11 to 25 search records (one 1-record probe plus up to three 10-record samples), well inside Solo's 375 search records per eight hours; on Free they come out of the lifetime free records (1,000 enrichment and 100 search). Probes run one at a time, so the plan's concurrent-search limit is never reached. On 429 the skill waits for Retry-After, and the blocked call counts against nothing.
 
 ## What it doesn't do
 

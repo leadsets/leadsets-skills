@@ -21,7 +21,7 @@ Takes an ICP or an existing list of people, confirms each one is still in the ro
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=push-to-linkedcamp)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=push-to-linkedcamp)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=push-to-linkedcamp)).
 
 ## Rules for every run
 
@@ -97,7 +97,7 @@ Illustrative output.
 
 ## Cost and limits
 
-search_people uses 2 search records per person returned (the person and their company) and enrich_person 1 enrichment record per person returned; the email it returns is already verified at no extra cost. Empty results and errors use no records, but every call counts as a request. The probe costs at most 2 search records and get_usage costs nothing. On the free plan the 1,000 one-time records are shared by search and enrichment, and a 50-lead run uses about 130 search and 65 enrichment records. On paid plans the skill checks get_usage first, stays under the plan's concurrent search cap, retries 429 window_full after Retry-After with the same Idempotency-Key (REST API) so nothing is counted twice, and splits large lists across windows. No scrape units are used.
+search_people uses 2 search records per person returned (the person and their company) and enrich_person 1 enrichment record per person returned; the email it returns is already verified at no extra cost. Empty results and errors use no records, but every call counts as a request. The probe costs at most 2 search records and get_usage costs nothing. On the free plan the free records (1,000 enrichment, 100 search) are lifetime, and a 50-lead run uses about 130 search and 65 enrichment records, so on Free run about 35 leads or pick a paid plan. On paid plans the skill checks get_usage first, stays under the plan's concurrent search cap, retries 429 window_full after Retry-After with the same Idempotency-Key (REST API) so nothing is counted twice, and splits large lists across windows. No scrape units are used.
 
 ## What it doesn't do
 

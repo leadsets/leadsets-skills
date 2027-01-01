@@ -21,7 +21,7 @@ Fills blank and bounced email fields on HubSpot contacts with verified work emai
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=hubspot-email-backfill)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=hubspot-email-backfill)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=hubspot-email-backfill)).
 
 ## Rules for every run
 
@@ -98,7 +98,7 @@ Illustrative output.
 
 ## Cost and limits
 
-enrich_person uses 1 enrichment record per contact that returns data; a 404 not_found uses no records but counts as a request. Emails from enrich_person are already verified at no extra cost. Standalone verify_email, used only for reused bounced addresses, counts toward the enrichment limit. No search records or scrape units are used. The skill calls get_usage first, reads the usage object on every response, and splits jobs that would cross a window (for example Solo's 1,000 enrichments per eight hours and 5,000 per week). On 429 it waits for Retry-After; on 402 free_records_exhausted it stops and asks the user to upgrade. The free plan's 1,000 one-time records are enough for a trial run.
+enrich_person uses 1 enrichment record per contact that returns data; a 404 not_found uses no records but counts as a request. Emails from enrich_person are already verified at no extra cost. Standalone verify_email, used only for reused bounced addresses, counts toward the enrichment limit. No search records or scrape units are used. The skill calls get_usage first, reads the usage object on every response, and splits jobs that would cross a window (for example Solo's 750 enrichments per eight hours and 3,750 per week). On 429 it waits for Retry-After; on 402 free_records_exhausted it stops and asks the user to upgrade. The free plan's lifetime records (1,000 enrichment, 100 search) are enough for a trial run.
 
 ## What it doesn't do
 

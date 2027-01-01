@@ -21,7 +21,7 @@ Turns a public partner or integrations directory into a clean account list with 
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=partner-directory-accounts)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=partner-directory-accounts)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=partner-directory-accounts)).
 
 ## Rules for every run
 
@@ -54,9 +54,9 @@ These apply on top of the steps below.
 ## Steps
 
 1. **Confirm the directory and scope**
-   Restate the directory URL, the ICP filter (if any), the cap and the destination. Ask one question only if the URL points to a login page or the filter is ambiguous. If the user is on the free plan, explain that scraping is not on Free and offer to enrich a pasted list of partner domains instead.
+   Restate the directory URL, the ICP filter (if any), the cap and the destination. Ask one question only if the URL points to a login page or the filter is ambiguous. If the user is on the free plan, mention that Free includes 50 scrape units in total, which covers a small directory, and offer to enrich a pasted list of partner domains if that is not enough.
 2. **Check limits and scrape units** · `get_usage`
-   Call get_usage. Read scrape units left and enrichment records left in the eight-hour window and the week. If scrape units are zero, stop and say a units pack is needed. If enrichment records left are below the planned account count, plan to split the run across windows and tell the user.
+   Call get_usage. Read scrape_units (included plus pack units left) and enrichment records left in the eight-hour window and the week. If scrape_units is zero, stop and tell the user: on Free the 50 included units are used up and a paid plan includes more every month; on a paid plan the included units start again at scrape_included_resets_at, or they can add a scrape unit pack. If enrichment records left are below the planned account count, plan to split the run across windows and tell the user.
 3. **Read the directory** · `scrape_company`
    Call scrape_company on the directory URL. Check pages_read and units_used against the plan, then confirm the response contains partner names and key links. If it returns only the owner's own products and no partners, report that the page structure did not expose a partner list and stop before spending more units.
 4. **Build the domain list**
@@ -97,7 +97,7 @@ Illustrative output.
 
 ## Cost and limits
 
-scrape_company uses 1 scrape unit per standard page read, with capped page depth so one directory is a predictable number of units; scraping is an add-on on paid plans and not available on Free. enrich_company uses 1 enrichment record per company returned with data; a not_found result uses no records but counts as one request. The skill calls get_usage (free) before starting, reads the usage object on every response, splits runs that would cross the eight-hour or weekly enrichment limit, and retries 429 window_full only after Retry-After with the same Idempotency-Key (REST API) so nothing is counted twice.
+scrape_company uses 1 scrape unit per standard page read, with capped page depth so one directory is a predictable number of units; every plan includes scrape units (Free: 50 for the life of the account; Solo 500, Pro 2,500 and Max 10,000 to 40,000 a month, renewing each billing month with no rollover), and paid plans can add packs of 1,000, 5,000 or 20,000 units, spent after the included units; packs don't renew. enrich_company uses 1 enrichment record per company returned with data; a not_found result uses no records but counts as one request. The skill calls get_usage (free) before starting, reads the usage object on every response, splits runs that would cross the eight-hour or weekly enrichment limit, and retries 429 window_full only after Retry-After with the same Idempotency-Key (REST API) so nothing is counted twice.
 
 ## What it doesn't do
 

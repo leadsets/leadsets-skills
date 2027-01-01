@@ -21,7 +21,7 @@ Takes a prospect list you already have, verifies every address, and hands Instan
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=push-to-sequencer)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=push-to-sequencer)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=push-to-sequencer)).
 
 ## Rules for every run
 
@@ -98,7 +98,7 @@ Illustrative output.
 
 ## Cost and limits
 
-verify_email uses 1 enrichment record per email and 1 request per call; it draws on enrichment limits, not search. On Free it uses the 1,000 one-time records shared across search and enrichment. Emails already returned by enrich_person are verified at no extra cost, so the skill reuses those statuses instead of re-verifying. get_usage is free and runs before any verification; the skill sizes batches to the eight-hour and weekly enrichment windows, uses a bulk async job on paid plans for large lists, waits on Retry-After for 429 window_full, and uses Idempotency-Keys over REST so retries never count twice. No search records or scrape units are used.
+verify_email uses 1 enrichment record per email and 1 request per call; it draws on enrichment limits, not search. On Free it uses the lifetime 1,000 free enrichment records. Emails already returned by enrich_person are verified at no extra cost, so the skill reuses those statuses instead of re-verifying. get_usage is free and runs before any verification; the skill sizes batches to the eight-hour and weekly enrichment windows, uses a bulk async job on paid plans for large lists, waits on Retry-After for 429 window_full, and uses Idempotency-Keys over REST so retries never count twice. No search records or scrape units are used.
 
 ## What it doesn't do
 

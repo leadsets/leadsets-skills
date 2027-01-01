@@ -21,7 +21,7 @@ Wires Leadsets into a Clay table through an HTTP API column so each row gets a c
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=clay-http-enrich)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=clay-http-enrich)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=clay-http-enrich)).
 
 ## Rules for every run
 
@@ -94,7 +94,7 @@ Illustrative output.
 
 ## Cost and limits
 
-Each enriched row uses 1 enrichment record, counted only when data comes back; rows that return no match use no records but still count as one request. Emails from enrich_person are already verified, so no separate verify_email call or second bill is needed. get_usage is free and is called before and between batches. Batches are sized to the eight-hour enrichment window (for example 1,000 on Solo, 15,000 on Pro) and the weekly limit, and the Idempotency-Key header means Clay reruns never double-count. On the free plan, the 1,000 one-time records are shared with search, so the skill tells the user up front how many rows the remaining records cover.
+Each enriched row uses 1 enrichment record, counted only when data comes back; rows that return no match use no records but still count as one request. Emails from enrich_person are already verified, so no separate verify_email call or second bill is needed. get_usage is free and is called before and between batches. Batches are sized to the eight-hour enrichment window (for example 750 on Solo, 11,250 on Pro) and the weekly limit, and the Idempotency-Key header means Clay reruns never double-count. On the free plan, the free records (1,000 enrichment, 100 search) are lifetime, so the skill tells the user up front how many rows the remaining records cover.
 
 ## What it doesn't do
 

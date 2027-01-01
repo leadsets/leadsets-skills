@@ -21,7 +21,7 @@ Turns the domains of your best customers into a ranked list of new accounts with
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=lookalike-accounts)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=lookalike-accounts)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=lookalike-accounts)).
 
 ## Rules for every run
 
@@ -55,7 +55,7 @@ These apply on top of the steps below.
 ## Steps
 
 1. **Check limits and plan the run** · `get_usage`
-   Call get_usage. Confirm enrichment records cover one per seed domain and search records cover the target list size plus about 30% for exclusions and duplicates. If the free plan is close to its 1,000 records or a window would be crossed, tell the user the plan and offer a smaller list or a split run.
+   Call get_usage. Confirm enrichment records cover one per seed domain and search records cover the target list size plus about 30% for exclusions and duplicates. If the free plan is close to its lifetime records or a window would be crossed, tell the user the plan and offer a smaller list or a split run.
 2. **Enrich the seed customers** · `enrich_company`
    Call enrich_company once per seed domain. Record industry, headcount band, location and technology, with the source and checked date on each field. If a domain returns 404 not_found, note it and move on. Stop and ask for more seeds if fewer than 3 enrich.
 3. **Derive the lookalike profile**
@@ -63,7 +63,7 @@ These apply on top of the steps below.
 4. **Probe the filters** · `search_companies`
    Call search_companies with the derived industry, headcount band, technology and location filters and limit 1. Check the result matches the profile and read its match reasons. If it returns nothing, relax the narrowest filter (usually technology) and probe again. Empty probes use no records.
 5. **Pull the accounts** · `search_companies`
-   Run the full search, paging with the cursor until you reach the target size plus headroom. Respect plan concurrency (3 searches on Solo, 5 on Pro, 8 on Team and Max). On 429 window_full wait for Retry-After and retry with the same Idempotency-Key (REST API); on 429 weekly_limit stop and report where to resume.
+   Run the full search, paging with the cursor until you reach the target size plus headroom. Respect plan concurrency (3 searches on Solo, 5 on Pro, 8 on Max). On 429 window_full wait for Retry-After and retry with the same Idempotency-Key (REST API); on 429 weekly_limit stop and report where to resume.
 6. **Exclude, dedupe and rank**
    Remove seed domains, user exclusions and duplicate domains. Score each account by how many profile traits it matches, using the returned match reasons, and note which seeds it most resembles. Trim to the target size, highest score first.
 7. **Deliver the list**
@@ -96,7 +96,7 @@ Illustrative output.
 
 ## Cost and limits
 
-enrich_company uses 1 enrichment record per seed returned with data; search_companies uses 1 search record per account returned. Empty probes and errors use no records, though every call counts as one request, and the request limit is five times the record allowance. No scrape units are used, so the skill runs on the free plan's 1,000 one-time records. It calls get_usage first (free), probes with limit 1 before paging, pulls only modest headroom over the target, and splits the run or waits on Retry-After if an eight-hour or weekly window would be crossed.
+enrich_company uses 1 enrichment record per seed returned with data; search_companies uses 1 search record per account returned. Empty probes and errors use no records, though every call counts as one request, and the request limit is five times the record allowance. No scrape units are used, so the skill runs on the free plan's lifetime records (1,000 enrichment, 100 search). It calls get_usage first (free), probes with limit 1 before paging, pulls only modest headroom over the target, and splits the run or waits on Retry-After if an eight-hour or weekly window would be crossed.
 
 ## What it doesn't do
 

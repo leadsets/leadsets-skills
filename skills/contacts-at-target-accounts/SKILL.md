@@ -21,7 +21,7 @@ Takes an account list you already have and returns the best few people to contac
 ## Requirements
 
 - The Leadsets MCP server connected to your agent: `https://mcp.leadsets.ai` ([setup](https://www.leadsets.ai/docs/mcp?utm_source=github&utm_medium=leadsets-skills&utm_campaign=contacts-at-target-accounts)), or a Leadsets API key for the REST API.
-- A Leadsets account. The free plan includes 1,000 records, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=contacts-at-target-accounts)).
+- A Leadsets account. The free plan includes 1,000 enrichment and 100 search records plus 50 scrape units, lifetime, no card ([get a key](https://www.leadsets.ai/signup?utm_source=github&utm_medium=leadsets-skills&utm_campaign=contacts-at-target-accounts)).
 
 ## Rules for every run
 
@@ -96,7 +96,7 @@ Illustrative output.
 
 ## Cost and limits
 
-search_people uses 1 search record per person returned (include_company: false) and 1 request per call; an empty search uses no records but still counts as a request. enrich_person uses 1 enrichment record per record returned, and its emails are already verified at no extra cost. No scrape units are used. get_usage is free. On Solo, 500 search records per eight hours covers roughly 100 accounts at 3 contacts plus ranking headroom, so larger lists are split across windows; Free accounts share 1,000 one-time records across search and enrichment, and a 402 free_records_exhausted means stop and ask the user to upgrade. Concurrency stays within the plan's limit (3 Solo, 5 Pro, 8 Team and Max), and blocked 429 calls count against nothing.
+search_people uses 1 search record per person returned (include_company: false) and 1 request per call; an empty search uses no records but still counts as a request. enrich_person uses 1 enrichment record per record returned, and its emails are already verified at no extra cost. No scrape units are used. get_usage is free. On Solo, 375 search records per eight hours covers roughly 75 accounts at 3 contacts plus ranking headroom, so larger lists are split across windows; Free accounts have 1,000 enrichment and 100 search records for the life of the account, and a 402 free_records_exhausted means stop and ask the user to upgrade. Concurrency stays within the plan's limit (3 Solo, 5 Pro, 8 Max), and blocked 429 calls count against nothing.
 
 ## Edge cases
 
